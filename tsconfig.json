@@ -1,0 +1,22 @@
+{
+	"compilerOptions": {
+		"module": "ESNext",
+		"outDir": "build",
+		"lib": ["ESNext"],
+		"allowJs": true,
+		"strict": true,
+		"target": "ESNext",
+		"allowSyntheticDefaultImports": true,
+		"esModuleInterop": true,
+		"forceConsistentCasingInFileNames": true,
+		"isolatedModules": false,
+		"moduleResolution": "Node",
+		"noEmit": false,
+		"skipLibCheck": true,
+		"resolveJsonModule": true,
+		"incremental": true,
+		"importsNotUsedAsValues": "error"
+	},
+	"exclude": ["build"],
+	"include": ["./**/*.ts", "./typings.d.ts"]
+}
