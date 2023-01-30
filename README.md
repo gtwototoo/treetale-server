@@ -1,3 +1,3 @@
-# node-typescript-boilerplate
+# treestory-server
 
-node-typescript-boilerplate
+treestory-server

@@ -1,6 +1,6 @@
 {
-	"name": "node-typescript-boilerplate",
-	"description": "node-typescript-boilerplate",
+	"name": "treestory-server",
+	"description": "treestory-server",
 	"type": "module",
 	"main": "./build/loader.js",
 	"exports": "./build/loader.js",
