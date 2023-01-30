@@ -1,3 +1,4 @@
+import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import etag from '@fastify/etag';
 import multipart from '@fastify/multipart';
@@ -28,6 +29,10 @@ server.register(cors, {
 
 server.register(etag, {
 	weak: true,
+});
+
+server.register(cookie, {
+	secret: process.env.COOKIE_SECRET,
 });
 
 server.register(multipart);

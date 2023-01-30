@@ -2,15 +2,24 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import Joi from 'joi';
 import { nanoid } from 'nanoid';
 
+import { useUser } from '../hooks.js';
 import { cloudflare } from '../_cloudflare.js';
 
 const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif'];
 
 async function uploadHandler(request: FastifyRequest, reply: FastifyReply) {
+	const user = await useUser(request);
+
+	if (!user) {
+		reply.code(401).send('');
+
+		return;
+	}
+
 	const data = await request.file();
 
 	if (!data) {
-		reply.callNotFound();
+		reply.code(400).send('');
 
 		return;
 	}
@@ -19,7 +28,7 @@ async function uploadHandler(request: FastifyRequest, reply: FastifyReply) {
 
 	if (fieldname !== 'image' || !allowedTypes.includes(mimetype)) {
 		reply.code(400).send({
-			message: `not allowed type: ${mimetype}`,
+			message: `type not allowed: ${mimetype}`,
 		});
 
 		return;
@@ -59,6 +68,14 @@ async function deleteHandler(
 	}>,
 	reply: FastifyReply
 ) {
+	const user = await useUser(request);
+
+	if (!user) {
+		reply.code(401).send('');
+
+		return;
+	}
+
 	const { error } = deleteSchema.validate(request.body);
 
 	if (error) {
