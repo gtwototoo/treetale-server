@@ -22,5 +22,5 @@ COPY --from=builder /app/.env ./
 COPY --from=builder /app/.env.production ./
 COPY package.json ./
 USER nodets
-# EXPOSE 2053
+EXPOSE 2053
 CMD ["npm", "start"]
