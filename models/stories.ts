@@ -13,6 +13,7 @@ export interface IStories {
 
 	/* draft */
 
+	// TODO: add type
 	frames: Array<unknown>;
 	grabbingOffsets: {
 		x: number;
