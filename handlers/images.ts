@@ -5,13 +5,25 @@ import { nanoid } from 'nanoid';
 import { useUser } from '../hooks.js';
 import { cloudflare } from '../_cloudflare.js';
 
+type IActions = 'avatarId' | 'storyAvatarId' | 'storyFrameAvatarId';
+
 const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif'];
 
-async function uploadHandler(request: FastifyRequest, reply: FastifyReply) {
+// TODO: add actions is required for this action
+async function uploadHandler(
+	request: FastifyRequest<{
+		Querystring: {
+			actions: IActions;
+		};
+	}>,
+	reply: FastifyReply
+) {
 	const user = await useUser(request);
 
 	if (!user) {
-		reply.code(401).send('');
+		reply.code(401).send({
+			success: false,
+		});
 
 		return;
 	}
@@ -19,7 +31,9 @@ async function uploadHandler(request: FastifyRequest, reply: FastifyReply) {
 	const data = await request.file();
 
 	if (!data) {
-		reply.code(400).send('');
+		reply.code(400).send({
+			success: false,
+		});
 
 		return;
 	}
@@ -28,6 +42,7 @@ async function uploadHandler(request: FastifyRequest, reply: FastifyReply) {
 
 	if (fieldname !== 'image' || !allowedTypes.includes(mimetype)) {
 		reply.code(400).send({
+			success: false,
 			message: `type not allowed: ${mimetype}`,
 		});
 
@@ -47,9 +62,15 @@ async function uploadHandler(request: FastifyRequest, reply: FastifyReply) {
 		buffer
 	);
 
-	// TODO: add support actions
+	// TODO: add next actions: storyAvatarId, storyFrameAvatarId
+	if (request.query.actions === 'avatarId') {
+		user.avatarId = id;
+
+		await user.save();
+	}
 
 	reply.send({
+		success: true,
 		id,
 	});
 }
@@ -59,11 +80,12 @@ const deleteSchema = Joi.object({
 	actions: Joi.string().required().allow(''),
 }).required();
 
+// TODO: add actions is required for this action
 async function deleteHandler(
 	request: FastifyRequest<{
 		Body: {
 			id: string;
-			actions: string;
+			actions: IActions;
 		};
 	}>,
 	reply: FastifyReply
@@ -71,7 +93,9 @@ async function deleteHandler(
 	const user = await useUser(request);
 
 	if (!user) {
-		reply.code(401).send('');
+		reply.code(401).send({
+			success: false,
+		});
 
 		return;
 	}
@@ -80,14 +104,17 @@ async function deleteHandler(
 
 	if (error) {
 		reply.code(400).send({
+			success: false,
 			message: error.message,
 		});
 
 		return;
 	}
 
+	const { id, actions } = request.body;
+
 	try {
-		await cloudflare.deleteImage(request.body.id);
+		await cloudflare.deleteImage(id);
 	} catch (e) {
 		console.error(e);
 
@@ -96,9 +123,16 @@ async function deleteHandler(
 		}
 	}
 
-	// TODO: add support actions
+	// TODO: add next actions: storyAvatarId, storyFrameAvatarId
+	if (actions === 'avatarId') {
+		user.avatarId = null;
 
-	reply.send('');
+		await user.save();
+	}
+
+	reply.send({
+		success: true,
+	});
 }
 
 export const images = {

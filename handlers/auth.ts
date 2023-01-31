@@ -22,7 +22,9 @@ async function signInHandler(
 	reply: FastifyReply
 ) {
 	if (await useUser(request)) {
-		reply.code(401).send('');
+		reply.code(401).send({
+			success: false,
+		});
 
 		return;
 	}
@@ -31,6 +33,7 @@ async function signInHandler(
 
 	if (error) {
 		reply.code(400).send({
+			success: false,
 			message: error.message,
 		});
 
@@ -52,6 +55,7 @@ async function signInHandler(
 
 	if (!user && !value.includes('@')) {
 		reply.code(404).send({
+			success: false,
 			message: 'Пользователь не найден',
 		});
 
@@ -88,6 +92,7 @@ async function signInHandler(
 	});
 
 	reply.send({
+		success: true,
 		message: user
 			? 'На вашу почту отправлено письмо для подтверждения входа'
 			: 'На вашу почту отправлено письмо для завершения регистрации',
@@ -110,7 +115,9 @@ async function signUpHandler(
 	reply: FastifyReply
 ) {
 	if (await useUser(request)) {
-		reply.code(400).send('');
+		reply.code(401).send({
+			success: false,
+		});
 
 		return;
 	}
@@ -119,6 +126,7 @@ async function signUpHandler(
 
 	if (error) {
 		reply.code(400).send({
+			success: false,
 			message: error.message,
 		});
 
@@ -133,6 +141,7 @@ async function signUpHandler(
 
 	if (!authLink) {
 		reply.code(404).send({
+			success: false,
 			message: 'Код авторизации не найден',
 		});
 
@@ -145,6 +154,7 @@ async function signUpHandler(
 
 	if (user) {
 		reply.code(409).send({
+			success: false,
 			message: 'Никнейм уже используется другим пользователем',
 		});
 
@@ -162,14 +172,18 @@ async function signUpHandler(
 
 	await authLink.remove();
 
-	reply.cookie('sessionId', sessionId, COOKIE_OPTIONS).send('');
+	reply.cookie('sessionId', sessionId, COOKIE_OPTIONS).send({
+		success: true,
+	});
 }
 
 async function signOutHandler(request: FastifyRequest, reply: FastifyReply) {
 	const user = await useUser(request);
 
 	if (!user) {
-		reply.code(401).send('');
+		reply.code(401).send({
+			success: false,
+		});
 
 		return;
 	}
@@ -178,7 +192,9 @@ async function signOutHandler(request: FastifyRequest, reply: FastifyReply) {
 
 	await user.save();
 
-	reply.clearCookie('sessionId', COOKIE_OPTIONS).send('');
+	reply.clearCookie('sessionId', COOKIE_OPTIONS).send({
+		success: true,
+	});
 }
 
 export const auth = {

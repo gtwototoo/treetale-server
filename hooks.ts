@@ -9,14 +9,14 @@ export async function useUser(request: FastifyRequest) {
 		return;
 	}
 
-	const unsign = request.unsignCookie(sessionId);
+	const { valid, value } = request.unsignCookie(sessionId);
 
-	if (!unsign.valid) {
+	if (!valid) {
 		return;
 	}
 
 	const user = await usersModel.findOne({
-		sessionId,
+		sessionId: value,
 	});
 
 	return user;
