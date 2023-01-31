@@ -1,0 +1,177 @@
+import type { FastifyReply, FastifyRequest } from 'fastify';
+import Joi from 'joi';
+import { nanoid } from 'nanoid';
+import { randomUUID } from 'node:crypto';
+
+import { unisenderGo } from '../classes/index.js';
+import { AUTH_LINKS_CODE_LENGTH, COOKIE_OPTIONS } from '../constants.js';
+import { useUser } from '../hooks.js';
+import { authLinksModel, usersModel } from '../models/index.js';
+
+// TODO: improve validation
+const signInSchema = Joi.object({
+	value: Joi.string().required(),
+}).required();
+
+async function signInHandler(
+	request: FastifyRequest<{
+		Body: {
+			value: string;
+		};
+	}>,
+	reply: FastifyReply
+) {
+	const { error } = signInSchema.validate(request.body);
+
+	if (error) {
+		reply.code(400).send({
+			message: error.message,
+		});
+
+		return;
+	}
+
+	const { value } = request.body;
+
+	const user = await usersModel.findOne({
+		$or: [
+			{
+				nickname: value,
+			},
+			{
+				email: value,
+			},
+		],
+	});
+
+	if (!user && !value.includes('@')) {
+		reply.code(404).send({
+			message: 'Пользователь не найден',
+		});
+
+		return;
+	}
+
+	const code = nanoid(AUTH_LINKS_CODE_LENGTH);
+
+	await authLinksModel.create({
+		email: user ? user.email : value,
+		code,
+	});
+
+	await unisenderGo.sendEmail({
+		message: {
+			recipients: [
+				{
+					email: user ? user.email : value,
+				},
+			],
+			skip_unsubscribe: 1,
+			body: {
+				plaintext: user
+					? `Для завершения входа, перейдите по ссылке ниже:\n${process.env.CLIENT_URL}/&${code}`
+					: `Для завершения регистрации, перейдите по ссылке ниже:\n${process.env.CLIENT_URL}/&${code}\n\nЕсли Вы не регистрировались на нашем сервисе — удалите или проигнорируйте это письмо.`,
+			},
+			subject: user
+				? 'Подтверждение входа на TREESTORY'
+				: 'Завершение регистрации на TREESTORY',
+			from_email: 'noreply@treestory.ru',
+			track_links: 0,
+		},
+	});
+
+	reply.send({
+		message: user
+			? 'На вашу почту отправлено письмо для подтверждения входа'
+			: 'На вашу почту отправлено письмо для завершения регистрации',
+	});
+}
+
+// TODO: improve validation
+const signUpSchema = Joi.object({
+	nickname: Joi.string().required(),
+	authCode: Joi.string().required(),
+}).required();
+
+async function signUpHandler(
+	request: FastifyRequest<{
+		Body: {
+			nickname: string;
+			code: string;
+		};
+	}>,
+	reply: FastifyReply
+) {
+	const { error } = signUpSchema.validate(request.body);
+
+	if (error) {
+		reply.code(400).send({
+			message: error.message,
+		});
+
+		return;
+	}
+
+	const { nickname, code } = request.body;
+
+	const authLink = await authLinksModel.findOne({
+		code,
+	});
+
+	if (!authLink) {
+		reply.code(404).send({
+			message: 'Код авторизации не найден',
+		});
+
+		return;
+	}
+
+	const user = await usersModel.findOne({
+		nickname,
+	});
+
+	if (user) {
+		reply.code(404).send({
+			message: 'Никнейм уже используется другим пользователем',
+		});
+
+		return;
+	}
+
+	const sessionId = randomUUID();
+
+	await usersModel.create({
+		userId: (await usersModel.countDocuments()) + 1,
+		sessionId,
+		email: authLink.email,
+		nickname,
+	});
+
+	await authLink.remove();
+
+	reply
+		.cookie('sessionId', reply.signCookie(sessionId), COOKIE_OPTIONS)
+		.send('');
+}
+
+async function signOutHandler(request: FastifyRequest, reply: FastifyReply) {
+	const user = await useUser(request);
+
+	if (!user) {
+		reply.code(401).send('');
+
+		return;
+	}
+
+	user.sessionId = null;
+
+	await user.save();
+
+	reply.clearCookie('sessionId', COOKIE_OPTIONS).send('');
+}
+
+export const auth = {
+	signInHandler,
+	signUpHandler,
+	signOutHandler,
+};

@@ -3,10 +3,10 @@ import mongoose from 'mongoose';
 export interface IUsers {
 	_id: string;
 	userId: number;
-	sessionId: string;
+	sessionId: string | null;
 	email: string;
 	nickname: string;
-	avatarId: string;
+	avatarId: string | null;
 	created: number;
 }
 
@@ -19,7 +19,7 @@ export const usersModel = mongoose.model<IUsers>(
 		},
 		sessionId: {
 			type: String,
-			required: true,
+			default: null,
 		},
 		email: {
 			type: String,
@@ -31,7 +31,7 @@ export const usersModel = mongoose.model<IUsers>(
 		},
 		avatarId: {
 			type: String,
-			required: true,
+			default: null,
 		},
 		created: {
 			type: Number,

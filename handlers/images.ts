@@ -80,7 +80,7 @@ async function deleteHandler(
 
 	if (error) {
 		reply.code(400).send({
-			message: error,
+			message: error.message,
 		});
 
 		return;
@@ -98,9 +98,7 @@ async function deleteHandler(
 
 	// TODO: add support actions
 
-	reply.send({
-		success: true,
-	});
+	reply.send('');
 }
 
 export const images = {

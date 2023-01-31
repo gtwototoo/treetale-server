@@ -10,3 +10,5 @@ export const COOKIE_OPTIONS: CookieSerializeOptions = {
 	secure: 'auto',
 	signed: true,
 };
+
+export const AUTH_LINKS_CODE_LENGTH = 64;
