@@ -21,6 +21,12 @@ async function signInHandler(
 	}>,
 	reply: FastifyReply
 ) {
+	if (await useUser(request)) {
+		reply.code(401).send('');
+
+		return;
+	}
+
 	const { error } = signInSchema.validate(request.body);
 
 	if (error) {
@@ -103,6 +109,12 @@ async function signUpHandler(
 	}>,
 	reply: FastifyReply
 ) {
+	if (await useUser(request)) {
+		reply.code(400).send('');
+
+		return;
+	}
+
 	const { error } = signUpSchema.validate(request.body);
 
 	if (error) {
@@ -157,7 +169,7 @@ async function signOutHandler(request: FastifyRequest, reply: FastifyReply) {
 	const user = await useUser(request);
 
 	if (!user) {
-		reply.code(400).send('');
+		reply.code(401).send('');
 
 		return;
 	}

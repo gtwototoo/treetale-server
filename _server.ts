@@ -22,7 +22,7 @@ server.setErrorHandler((err, _, reply) => {
 });
 
 server.register(cors, {
-	origin: isDevelopment ? '*' : `${process.env.CLIENT_URL}`,
+	origin: `${process.env.CLIENT_URL}`,
 	credentials: true,
 	preflightContinue: true,
 });
@@ -38,5 +38,5 @@ server.register(cookie, {
 server.register(multipart);
 
 server.register(routes, {
-	prefix: '/api/v1/',
+	prefix: '/v1/',
 });
