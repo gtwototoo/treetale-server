@@ -46,7 +46,7 @@ interface IUnisenderGoEmailSendRequest {
 		};
 		body: IUnisenderGoBody;
 		subject: string;
-		from_email?: string; // обязательно поле при отсутствие template_id
+		from_email?: string; // обязательное поле при отсутствие template_id
 		from_name?: string;
 		reply_to?: string;
 		track_links?: 0 | 1;
