@@ -1,6 +1,8 @@
 import type { CookieSerializeOptions } from '@fastify/cookie';
 import ms from 'ms';
 
+import { isProduction } from './helpers.js';
+
 export const COOKIE_OPTIONS: CookieSerializeOptions = {
 	httpOnly: true,
 	maxAge: ms('365d'),
@@ -10,5 +12,11 @@ export const COOKIE_OPTIONS: CookieSerializeOptions = {
 	secure: 'auto',
 	signed: true,
 };
+
+if (isProduction) {
+	const [, domain] = `${process.env.CLIENT_URL}`.split('//');
+
+	COOKIE_OPTIONS.domain = `.${domain}`;
+}
 
 export const AUTH_LINKS_CODE_LENGTH = 64;
