@@ -20,7 +20,7 @@ type IUnisenderGoLanguages =
 
 type IUnisenderGoTemplates = 'simple' | 'velocity' | 'none';
 
-export interface IUnisenderGoBody {
+interface IUnisenderGoBody {
 	html?: string;
 	plaintext?: string;
 	amp?: string;
@@ -125,7 +125,7 @@ export class UnisenderGo {
 
 		if (!body.emails.includes(recipient.email)) {
 			throw new Error(
-				`UnisenderGoError/sender: ${body.code}, ${recipient.email}, ${
+				`UnisenderGoError/sendEmail: ${body.code}, ${recipient.email}, ${
 					body.failed_emails[recipient.email]
 				}`
 			);
