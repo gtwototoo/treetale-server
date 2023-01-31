@@ -52,10 +52,11 @@ async function signInHandler(
 		return;
 	}
 
+	const email = user ? user.email : value;
 	const code = nanoid(AUTH_LINKS_CODE_LENGTH);
 
 	await authLinksModel.create({
-		email: user ? user.email : value,
+		email,
 		code,
 	});
 
@@ -63,7 +64,7 @@ async function signInHandler(
 		message: {
 			recipients: [
 				{
-					email: user ? user.email : value,
+					email,
 				},
 			],
 			skip_unsubscribe: 1,
