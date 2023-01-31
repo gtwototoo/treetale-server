@@ -150,9 +150,7 @@ async function signUpHandler(
 
 	await authLink.remove();
 
-	reply
-		.cookie('sessionId', reply.signCookie(sessionId), COOKIE_OPTIONS)
-		.send('');
+	reply.cookie('sessionId', sessionId, COOKIE_OPTIONS).send('');
 }
 
 async function signOutHandler(request: FastifyRequest, reply: FastifyReply) {
