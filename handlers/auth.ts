@@ -132,7 +132,7 @@ async function signUpHandler(
 	});
 
 	if (user) {
-		reply.code(404).send({
+		reply.code(409).send({
 			message: 'Никнейм уже используется другим пользователем',
 		});
 
@@ -159,7 +159,7 @@ async function signOutHandler(request: FastifyRequest, reply: FastifyReply) {
 	const user = await useUser(request);
 
 	if (!user) {
-		reply.code(401).send('');
+		reply.code(409).send('');
 
 		return;
 	}
