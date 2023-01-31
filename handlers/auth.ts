@@ -157,7 +157,7 @@ async function signOutHandler(request: FastifyRequest, reply: FastifyReply) {
 	const user = await useUser(request);
 
 	if (!user) {
-		reply.code(409).send('');
+		reply.code(400).send('');
 
 		return;
 	}
