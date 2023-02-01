@@ -1,3 +1,4 @@
+import { stripIndent } from 'common-tags';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import Joi from 'joi';
 import { nanoid } from 'nanoid';
@@ -70,6 +71,11 @@ async function signInHandler(
 		code,
 	});
 
+	const authLink = `${process.env.CLIENT_URL}/&${code}`;
+
+	const expiredText =
+		'\n\nСсылка действительна в течение 1 часа с момента регистрации.';
+
 	await unisenderGo.sendEmail({
 		message: {
 			recipients: [
@@ -80,8 +86,20 @@ async function signInHandler(
 			skip_unsubscribe: 1,
 			body: {
 				plaintext: user
-					? `Для завершения входа, перейдите по ссылке ниже:\n${process.env.CLIENT_URL}/&${code}`
-					: `Для завершения регистрации, перейдите по ссылке ниже:\n${process.env.CLIENT_URL}/&${code}\n\nЕсли Вы не регистрировались на нашем сервисе — удалите или проигнорируйте это письмо.`,
+					? stripIndent`
+						Для завершения входа, перейдите по ссылке ниже:
+						${authLink}
+
+						${expiredText}
+					`
+					: stripIndent`
+						Для завершения регистрации, перейдите по ссылке ниже:
+						${authLink}
+
+						${expiredText}
+
+						Если Вы не регистрировались на нашем сервисе — удалите или проигнорируйте это письмо.
+					`,
 			},
 			subject: user
 				? 'Подтверждение входа на TREESTORY'
