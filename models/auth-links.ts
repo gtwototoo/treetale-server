@@ -20,7 +20,6 @@ export const authLinksModel = mongoose.model<IAuthLinks>(
 			type: String,
 			required: true,
 		},
-		// TODO: add cron
 		expired: {
 			type: Number,
 			default: () => Date.now() + ms('1h'),

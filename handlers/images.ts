@@ -5,9 +5,21 @@ import { nanoid } from 'nanoid';
 import { useUser } from '../hooks.js';
 import { cloudflare } from '../_cloudflare.js';
 
-type IActions = 'avatarId' | 'storyAvatarId' | 'storyFrameAvatarId';
-
 const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif'];
+
+const allowedActions = [
+	'avatarId',
+	'storyAvatarId',
+	'storyFrameAvatarId',
+] as const;
+
+type IActions = (typeof allowedActions)[number];
+
+const uploadSchema = Joi.object({
+	fieldname: Joi.string().allow('image').required(),
+	mimetype: Joi.string().allow(allowedTypes).required(),
+	actions: Joi.string().valid(allowedActions).required(),
+}).required();
 
 // TODO: add actions is required for this action
 async function uploadHandler(
@@ -33,6 +45,7 @@ async function uploadHandler(
 	if (!data) {
 		reply.code(400).send({
 			success: false,
+			message: 'file not specified',
 		});
 
 		return;
@@ -40,10 +53,18 @@ async function uploadHandler(
 
 	const { fieldname, mimetype } = data;
 
-	if (fieldname !== 'image' || !allowedTypes.includes(mimetype)) {
+	const { actions } = request.query;
+
+	const { error } = uploadSchema.validate({
+		fieldname,
+		mimetype,
+		actions,
+	});
+
+	if (error) {
 		reply.code(400).send({
 			success: false,
-			message: `type not allowed: ${mimetype}`,
+			message: error.message,
 		});
 
 		return;
@@ -63,7 +84,7 @@ async function uploadHandler(
 	);
 
 	// TODO: add next actions: storyAvatarId, storyFrameAvatarId
-	if (request.query.actions === 'avatarId') {
+	if (actions === 'avatarId') {
 		user.avatarId = id;
 
 		await user.save();
@@ -76,8 +97,8 @@ async function uploadHandler(
 }
 
 const deleteSchema = Joi.object({
-	id: Joi.string().required(),
-	actions: Joi.string().required().allow(''),
+	id: Joi.string().length(21).required(),
+	actions: Joi.string().valid(allowedActions).required(),
 }).required();
 
 // TODO: add actions is required for this action

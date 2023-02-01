@@ -2,10 +2,10 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import Joi from 'joi';
 import { randomUUID } from 'node:crypto';
 
+import { AUTH_LINKS_CODE_LENGTH } from '../constants.js';
 import { useUser } from '../hooks.js';
 import { authLinksModel, usersModel } from '../models/index.js';
 
-// TODO: maybe return select user?
 async function getSessionHandler(request: FastifyRequest, reply: FastifyReply) {
 	const user = await useUser(request);
 
@@ -15,9 +15,8 @@ async function getSessionHandler(request: FastifyRequest, reply: FastifyReply) {
 	});
 }
 
-// TODO: improve validation
 const reuseSessionSchema = Joi.object({
-	code: Joi.string().required(),
+	code: Joi.string().length(AUTH_LINKS_CODE_LENGTH).required(),
 }).required();
 
 async function reuseSessionHandler(

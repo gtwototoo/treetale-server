@@ -102,7 +102,7 @@ async function signInHandler(
 // TODO: improve validation
 const signUpSchema = Joi.object({
 	nickname: Joi.string().required(),
-	code: Joi.string().required(),
+	code: Joi.string().length(AUTH_LINKS_CODE_LENGTH).required(),
 }).required();
 
 async function signUpHandler(

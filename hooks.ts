@@ -15,9 +15,13 @@ export async function useUser(request: FastifyRequest) {
 		return;
 	}
 
-	const user = await usersModel.findOne({
-		sessionId: value,
-	});
+	const user = await usersModel
+		.findOne({
+			sessionId: value,
+		})
+		.select({
+			sessionId: 0,
+		});
 
 	return user;
 }

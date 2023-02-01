@@ -24,6 +24,8 @@ async function main() {
 	});
 
 	console.log(`server started on port ${port}`);
+
+	await import('./cron.js');
 }
 
 main();
