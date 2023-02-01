@@ -22,7 +22,7 @@ export interface IStories {
 
 	/* draft */
 
-	likes: Array<string>;
+	likes: Array<number>;
 	created: number;
 }
 
@@ -84,7 +84,7 @@ export const storiesModel = mongoose.model<IStories>(
 
 		likes: [
 			{
-				type: String,
+				type: Number,
 				required: true,
 			},
 		],

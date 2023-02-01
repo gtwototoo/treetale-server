@@ -4,7 +4,7 @@ import type {
 	FastifyServerOptions,
 } from 'fastify';
 
-import { auth, images, session } from './handlers/index.js';
+import { auth, images, session, story } from './handlers/index.js';
 
 export function routes(
 	fastify: FastifyInstance,
@@ -20,6 +20,8 @@ export function routes(
 
 	fastify.post('/images', images.uploadHandler);
 	fastify.delete('/images', images.deleteHandler);
+
+	fastify.put('/story/:id/like', story.likeHandler);
 
 	done();
 }
