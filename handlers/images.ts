@@ -16,9 +16,13 @@ const allowedActions = [
 type IActions = (typeof allowedActions)[number];
 
 const uploadSchema = Joi.object({
-	fieldname: Joi.string().allow('image').required(),
-	mimetype: Joi.string().allow(allowedTypes).required(),
-	actions: Joi.string().valid(allowedActions).required(),
+	fieldname: Joi.string().valid('image').required(),
+	mimetype: Joi.string()
+		.valid(...allowedTypes)
+		.required(),
+	actions: Joi.string()
+		.valid(...allowedActions)
+		.required(),
 }).required();
 
 // TODO: add actions is required for this action
@@ -98,7 +102,9 @@ async function uploadHandler(
 
 const deleteSchema = Joi.object({
 	id: Joi.string().length(21).required(),
-	actions: Joi.string().valid(allowedActions).required(),
+	actions: Joi.string()
+		.valid(...allowedActions)
+		.required(),
 }).required();
 
 // TODO: add actions is required for this action
