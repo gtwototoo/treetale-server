@@ -45,6 +45,7 @@ async function likeHandler(
 
 	reply.send({
 		success: true,
+		liked: !liked,
 	});
 }
 
