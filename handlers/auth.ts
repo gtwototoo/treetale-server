@@ -1,4 +1,4 @@
-import { stripIndent } from 'common-tags';
+import { safeHtml } from 'common-tags';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import Joi from 'joi';
 import { nanoid } from 'nanoid';
@@ -86,13 +86,13 @@ async function signInHandler(
 			skip_unsubscribe: 1,
 			body: {
 				plaintext: user
-					? stripIndent`
+					? safeHtml`
 						Для завершения входа, перейдите по ссылке ниже:
 						${authLink}
 
 						${expiredText}
 					`
-					: stripIndent`
+					: safeHtml`
 						Для завершения регистрации, перейдите по ссылке ниже:
 						${authLink}
 
