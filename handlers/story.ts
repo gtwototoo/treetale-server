@@ -1,5 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
+import { STORIES_MAX_DRAFTS } from '../constants.js';
 import { useStory, useUser } from '../hooks.js';
 import { storiesModel } from '../models/index.js';
 
@@ -14,11 +15,27 @@ async function createHandler(request: FastifyRequest, reply: FastifyReply) {
 		return;
 	}
 
+	const { userId } = user;
+
+	const storiesLength = await storiesModel.countDocuments({
+		userId,
+		draft: true,
+	});
+
+	if (storiesLength >= STORIES_MAX_DRAFTS) {
+		reply.code(403).send({
+			success: false,
+			message: 'Превышено количество черновиков',
+		});
+
+		return;
+	}
+
 	const storyId = (await storiesModel.countDocuments()) + 1;
 
 	await storiesModel.create({
 		storyId,
-		userId: user.userId,
+		userId,
 		frames: [
 			{
 				frameId: 1,
