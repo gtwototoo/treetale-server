@@ -168,14 +168,15 @@ async function signUpHandler(
 
 	const sessionId = randomUUID();
 
-	await usersModel.create({
-		userId: (await usersModel.countDocuments()) + 1,
-		sessionId,
-		email: authLink.email,
-		nickname,
-	});
-
-	await authLink.remove();
+	await Promise.all([
+		usersModel.create({
+			userId: (await usersModel.countDocuments()) + 1,
+			sessionId,
+			email: authLink.email,
+			nickname,
+		}),
+		authLink.remove(),
+	]);
 
 	reply.cookie('sessionId', sessionId, COOKIE_OPTIONS).send({
 		success: true,

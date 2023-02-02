@@ -78,8 +78,10 @@ async function reuseSessionHandler(
 
 	user.sessionId = sessionId;
 
-	await user.save();
-	await authLink.remove();
+	await Promise.all([
+		user.save(), //
+		authLink.remove(),
+	]);
 
 	reply.send({
 		success: true,
