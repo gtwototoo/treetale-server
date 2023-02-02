@@ -9,8 +9,8 @@ const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif'];
 
 const allowedActions = [
 	'avatarId',
-	'storyAvatarId',
-	'storyFrameAvatarId',
+	'storyImageId',
+	'storyFrameImageId',
 ] as const;
 
 type IActions = (typeof allowedActions)[number];
@@ -87,7 +87,7 @@ async function uploadHandler(
 		buffer
 	);
 
-	// TODO: add next actions: storyAvatarId, storyFrameAvatarId
+	// TODO: add next actions: storyImageId, storyFrameImageId
 	if (actions === 'avatarId') {
 		user.avatarId = id;
 
@@ -150,7 +150,7 @@ async function deleteHandler(
 		}
 	}
 
-	// TODO: add next actions: storyAvatarId, storyFrameAvatarId
+	// TODO: add next actions: storyImageId, storyFrameImageId
 	if (actions === 'avatarId') {
 		user.avatarId = null;
 

@@ -1,10 +1,34 @@
 import mongoose from 'mongoose';
 
+export interface IStoryFrameChoice {
+	choiceId: number;
+	text: string | null;
+	output: number | null;
+	created: number;
+}
+
+export interface IStoryFrame {
+	frameId: number;
+	imageId: string | null;
+	text: string | null;
+
+	/* draft */
+
+	x: number;
+	y: number;
+	rotated: boolean;
+
+	/* draft */
+
+	choices: Array<IStoryFrameChoice>;
+	created: number;
+}
+
 export interface IStories {
 	_id: string;
 	storyId: number;
 	userId: number;
-	avatarId: string | null;
+	imageId: string | null;
 	title: string | null;
 	description: string | null;
 	tags: Array<string>;
@@ -13,12 +37,12 @@ export interface IStories {
 
 	/* draft */
 
-	// TODO: add type
-	frames: Array<unknown>;
+	frames: Array<IStoryFrame>;
 	grabbingOffsets: {
 		x: number;
 		y: number;
 	};
+	grabbingScale: number;
 
 	/* draft */
 
@@ -37,7 +61,7 @@ export const storiesModel = mongoose.model<IStories>(
 			type: Number,
 			required: true,
 		},
-		avatarId: {
+		imageId: {
 			type: String,
 			default: null,
 		},
@@ -68,7 +92,64 @@ export const storiesModel = mongoose.model<IStories>(
 
 		/* draft */
 
-		frames: Array,
+		frames: [
+			{
+				frameId: {
+					type: Number,
+					required: true,
+				},
+				imageId: {
+					type: String,
+					default: null,
+				},
+				text: {
+					type: String,
+					default: null,
+				},
+
+				/* draft */
+
+				x: {
+					type: Number,
+					default: 0,
+				},
+				y: {
+					type: Number,
+					default: 0,
+				},
+				rotated: {
+					type: Boolean,
+					default: false,
+				},
+
+				/* draft */
+
+				choices: [
+					{
+						choiceId: {
+							type: Number,
+							required: true,
+						},
+						text: {
+							type: String,
+							default: null,
+						},
+						output: {
+							type: Number,
+							default: null,
+						},
+						created: {
+							type: Number,
+							default: Date.now,
+						},
+					},
+				],
+				created: {
+					type: Number,
+					default: Date.now,
+				},
+			},
+		],
 		grabbingOffsets: {
 			x: {
 				type: Number,
@@ -78,6 +159,10 @@ export const storiesModel = mongoose.model<IStories>(
 				type: Number,
 				default: 0,
 			},
+		},
+		grabbingScale: {
+			type: Number,
+			default: 100,
 		},
 
 		/* draft */

@@ -1,6 +1,36 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
 import { useStory, useUser } from '../hooks.js';
+import { storiesModel } from '../models/index.js';
+
+async function createHandler(request: FastifyRequest, reply: FastifyReply) {
+	const user = await useUser(request);
+
+	if (!user) {
+		reply.code(401).send({
+			success: false,
+		});
+
+		return;
+	}
+
+	const storyId = (await storiesModel.countDocuments()) + 1;
+
+	await storiesModel.create({
+		storyId,
+		userId: user.userId,
+		frames: [
+			{
+				frameId: 1,
+			},
+		],
+	});
+
+	reply.code(201).send({
+		success: true,
+		storyId,
+	});
+}
 
 async function likeHandler(
 	request: FastifyRequest<{
@@ -50,5 +80,6 @@ async function likeHandler(
 }
 
 export const story = {
+	createHandler,
 	likeHandler,
 };

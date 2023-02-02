@@ -21,6 +21,7 @@ export function routes(
 	fastify.post('/images', images.uploadHandler);
 	fastify.delete('/images', images.deleteHandler);
 
+	fastify.put('/story/create', story.createHandler);
 	fastify.put('/story/:id/like', story.likeHandler);
 
 	done();
