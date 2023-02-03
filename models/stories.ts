@@ -2,8 +2,8 @@ import mongoose from 'mongoose';
 
 export interface IStoryFrameChoice {
 	choiceId: number;
+	frameId: number;
 	text: string | null;
-	output: number | null;
 	created: number;
 }
 
@@ -17,6 +17,7 @@ export interface IStoryFrame {
 	x: number;
 	y: number;
 	rotated: boolean;
+	hidden: boolean;
 
 	/* draft */
 
@@ -32,7 +33,7 @@ export interface IStories {
 	title: string | null;
 	description: string | null;
 	tags: Array<string>;
-	color: Array<number>;
+	color: Array<number> | null;
 	draft: boolean;
 
 	/* draft */
@@ -79,12 +80,15 @@ export const storiesModel = mongoose.model<IStories>(
 				required: true,
 			},
 		],
-		color: [
-			{
-				type: Number,
-				required: true,
-			},
-		],
+		color: {
+			type: [
+				{
+					type: Number,
+					required: true,
+				},
+			],
+			default: null,
+		},
 		draft: {
 			type: Boolean,
 			default: true,
@@ -121,6 +125,10 @@ export const storiesModel = mongoose.model<IStories>(
 					type: Boolean,
 					default: false,
 				},
+				hidden: {
+					type: Boolean,
+					default: false,
+				},
 
 				/* draft */
 
@@ -130,12 +138,12 @@ export const storiesModel = mongoose.model<IStories>(
 							type: Number,
 							required: true,
 						},
-						text: {
-							type: String,
+						frameId: {
+							type: Number,
 							default: null,
 						},
-						output: {
-							type: Number,
+						text: {
+							type: String,
 							default: null,
 						},
 						created: {
