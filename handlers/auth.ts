@@ -51,7 +51,7 @@ async function signInHandler(
 
 		reply.code(422).send({
 			success: false,
-			message: 'Проверка "Я не робот" не пройдена',
+			message: 'Проверка на человека не пройдена',
 		});
 
 		return;
