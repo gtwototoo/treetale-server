@@ -49,6 +49,35 @@ async function createHandler(request: FastifyRequest, reply: FastifyReply) {
 	});
 }
 
+async function deleteHandler(
+	request: FastifyRequest<{
+		Params: {
+			id: string;
+		};
+	}>,
+	reply: FastifyReply
+) {
+	const user = await useUser(request);
+
+	if (!user) {
+		reply.code(401).send({
+			success: false,
+		});
+
+		return;
+	}
+
+	const story = await useStory(request);
+
+	if (story) {
+		await story.delete();
+	}
+
+	reply.send({
+		success: true,
+	});
+}
+
 async function likeHandler(
 	request: FastifyRequest<{
 		Params: {
@@ -98,5 +127,6 @@ async function likeHandler(
 
 export const story = {
 	createHandler,
+	deleteHandler,
 	likeHandler,
 };
