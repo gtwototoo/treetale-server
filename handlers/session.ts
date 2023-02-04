@@ -61,8 +61,10 @@ async function reuseSessionHandler(
 		return;
 	}
 
+	const { email } = authLink;
+
 	const user = await usersModel.findOne({
-		email: authLink.email,
+		email,
 	});
 
 	if (!user) {
@@ -80,7 +82,9 @@ async function reuseSessionHandler(
 
 	await Promise.all([
 		user.save(), //
-		authLink.remove(),
+		authLinksModel.deleteMany({
+			email,
+		}),
 	]);
 
 	reply.send({

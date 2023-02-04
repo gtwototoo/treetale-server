@@ -181,16 +181,20 @@ async function signUpHandler(
 		return;
 	}
 
+	const { email } = authLink;
+
 	const sessionId = randomUUID();
 
 	await Promise.all([
 		usersModel.create({
 			userId: (await usersModel.countDocuments()) + 1,
 			sessionId,
-			email: authLink.email,
+			email,
 			nickname,
 		}),
-		authLink.remove(),
+		authLinksModel.deleteMany({
+			email,
+		}),
 	]);
 
 	reply.cookie('sessionId', sessionId, COOKIE_OPTIONS).send({
