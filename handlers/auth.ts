@@ -3,7 +3,7 @@ import Joi from 'joi';
 import { nanoid } from 'nanoid';
 import { randomUUID } from 'node:crypto';
 
-import { unisenderGo } from '../classes/index.js';
+import { turnstile, unisenderGo } from '../classes/index.js';
 import { AUTH_LINKS_CODE_LENGTH, COOKIE_OPTIONS } from '../constants.js';
 import { useUser } from '../hooks.js';
 import { authLinksModel, usersModel } from '../models/index.js';
@@ -11,12 +11,14 @@ import { authLinksModel, usersModel } from '../models/index.js';
 // TODO: improve validation
 const signInSchema = Joi.object({
 	value: Joi.string().required(),
+	turnstileToken: Joi.string().required(),
 }).required();
 
 async function signInHandler(
 	request: FastifyRequest<{
 		Body: {
 			value: string;
+			turnstileToken: string;
 		};
 	}>,
 	reply: FastifyReply
@@ -40,7 +42,20 @@ async function signInHandler(
 		return;
 	}
 
-	const { value } = request.body;
+	const { value, turnstileToken } = request.body;
+
+	try {
+		await turnstile.validate(request.ip, turnstileToken);
+	} catch (e) {
+		console.error(e);
+
+		reply.code(422).send({
+			success: false,
+			message: 'Проверка "Я не робот" не пройдена',
+		});
+
+		return;
+	}
 
 	const user = await usersModel.findOne({
 		$or: [
