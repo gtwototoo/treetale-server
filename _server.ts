@@ -1,6 +1,5 @@
 import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
-import etag from '@fastify/etag';
 import multipart from '@fastify/multipart';
 import fastify from 'fastify';
 
@@ -25,10 +24,6 @@ server.register(cors, {
 	origin: `${process.env.CLIENT_URL}`,
 	credentials: true,
 	preflightContinue: true,
-});
-
-server.register(etag, {
-	weak: true,
 });
 
 server.register(cookie, {
