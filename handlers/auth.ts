@@ -44,8 +44,6 @@ async function signInHandler(
 
 	const { value, turnstileToken } = request.body;
 
-	console.log(request.ip);
-
 	try {
 		await turnstile.validate(request.ip, turnstileToken);
 	} catch (e) {
