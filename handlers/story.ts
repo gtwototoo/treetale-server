@@ -106,7 +106,6 @@ const EditAreaSchema = Joi.object({
 		.items(
 			Joi.object({
 				frameId: Joi.number().required(),
-				imageId: Joi.string().allow(null).required(),
 				title: Joi.string().allow(null).required(),
 				text: Joi.string().allow(null).required(),
 				x: Joi.number().required(),
