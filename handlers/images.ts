@@ -3,7 +3,9 @@ import Joi from 'joi';
 import { nanoid } from 'nanoid';
 
 import { useUser } from '../hooks.js';
+import { storiesModel } from '../models/index.js';
 import { cloudflare } from '../_cloudflare.js';
+import { validateStoryActions } from './_images-validation.js';
 
 const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif'];
 
@@ -13,24 +15,32 @@ const allowedActions = [
 	'storyFrameImageId',
 ] as const;
 
-type IActions = (typeof allowedActions)[number];
+export type IActions = (typeof allowedActions)[number];
 
-const uploadSchema = Joi.object({
+export interface IQueryStory {
+	storyId?: string;
+	frameId?: string;
+}
+
+const UploadSchema = Joi.object({
 	fieldname: Joi.string().valid('image').required(),
 	mimetype: Joi.string()
 		.valid(...allowedTypes)
 		.required(),
+
+	// query
 	actions: Joi.string()
 		.valid(...allowedActions)
 		.required(),
+	storyId: Joi.number().integer(),
+	frameId: Joi.number().integer(),
 }).required();
 
-// TODO: add actions is required for this action
 async function uploadHandler(
 	request: FastifyRequest<{
 		Querystring: {
 			actions: IActions;
-		};
+		} & IQueryStory;
 	}>,
 	reply: FastifyReply
 ) {
@@ -57,12 +67,16 @@ async function uploadHandler(
 
 	const { fieldname, mimetype } = data;
 
-	const { actions } = request.query;
+	const { actions, storyId, frameId } = request.query;
 
-	const { error } = uploadSchema.validate({
+	const { error } = UploadSchema.validate({
 		fieldname,
 		mimetype,
+
+		// query
 		actions,
+		storyId,
+		frameId,
 	});
 
 	if (error) {
@@ -73,6 +87,15 @@ async function uploadHandler(
 
 		return;
 	}
+
+	const story = await validateStoryActions(
+		actions,
+		{
+			storyId,
+			frameId,
+		},
+		reply
+	);
 
 	const id = nanoid();
 	const fileName = `${id}.${mimetype.replace('image/', '')}`;
@@ -87,11 +110,29 @@ async function uploadHandler(
 		buffer
 	);
 
-	// TODO: add next actions: storyImageId, storyFrameImageId
 	if (actions === 'avatarId') {
 		user.avatarId = id;
 
 		await user.save();
+	} else if (story) {
+		if (actions === 'storyImageId') {
+			story.imageId = id;
+
+			await story.save();
+		} else if (actions === 'storyFrameImageId' && frameId) {
+			await storiesModel.updateOne(
+				{
+					'frames.frameId': +frameId,
+				},
+				{
+					$set: {
+						'frames.$.imageId': id,
+					},
+				}
+			);
+		}
+	} else {
+		throw new Error('not implemented');
 	}
 
 	reply.send({
@@ -100,20 +141,21 @@ async function uploadHandler(
 	});
 }
 
-const deleteSchema = Joi.object({
+const DeleteSchema = Joi.object({
 	id: Joi.string().length(21).required(),
 	actions: Joi.string()
 		.valid(...allowedActions)
 		.required(),
+	storyId: Joi.number().integer(),
+	frameId: Joi.number().integer(),
 }).required();
 
-// TODO: add actions is required for this action
 async function deleteHandler(
 	request: FastifyRequest<{
 		Body: {
 			id: string;
 			actions: IActions;
-		};
+		} & IQueryStory;
 	}>,
 	reply: FastifyReply
 ) {
@@ -127,7 +169,7 @@ async function deleteHandler(
 		return;
 	}
 
-	const { error } = deleteSchema.validate(request.body);
+	const { error } = DeleteSchema.validate(request.body);
 
 	if (error) {
 		reply.code(400).send({
@@ -138,7 +180,16 @@ async function deleteHandler(
 		return;
 	}
 
-	const { id, actions } = request.body;
+	const { id, actions, storyId, frameId } = request.body;
+
+	const story = await validateStoryActions(
+		actions,
+		{
+			storyId,
+			frameId,
+		},
+		reply
+	);
 
 	try {
 		await cloudflare.deleteImage(id);
@@ -150,11 +201,29 @@ async function deleteHandler(
 		}
 	}
 
-	// TODO: add next actions: storyImageId, storyFrameImageId
 	if (actions === 'avatarId') {
 		user.avatarId = null;
 
 		await user.save();
+	} else if (story) {
+		if (actions === 'storyImageId') {
+			story.imageId = null;
+
+			await story.save();
+		} else if (actions === 'storyFrameImageId' && frameId) {
+			await storiesModel.updateOne(
+				{
+					'frames.frameId': +frameId,
+				},
+				{
+					$set: {
+						'frames.$.imageId': null,
+					},
+				}
+			);
+		}
+	} else {
+		throw new Error('not implemented');
 	}
 
 	reply.send({

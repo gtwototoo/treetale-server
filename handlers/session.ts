@@ -15,7 +15,7 @@ async function getSessionHandler(request: FastifyRequest, reply: FastifyReply) {
 	});
 }
 
-const reuseSessionSchema = Joi.object({
+const ReuseSessionSchema = Joi.object({
 	code: Joi.string().length(AUTH_LINKS_CODE_LENGTH).required(),
 }).required();
 
@@ -35,7 +35,7 @@ async function reuseSessionHandler(
 		return;
 	}
 
-	const { error } = reuseSessionSchema.validate(request.body);
+	const { error } = ReuseSessionSchema.validate(request.body);
 
 	if (error) {
 		reply.code(400).send({

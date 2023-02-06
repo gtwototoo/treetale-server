@@ -9,7 +9,7 @@ import { useUser } from '../hooks.js';
 import { authLinksModel, usersModel } from '../models/index.js';
 
 // TODO: improve validation
-const signInSchema = Joi.object({
+const SignInSchema = Joi.object({
 	value: Joi.string().required(),
 	turnstileToken: Joi.string().required(),
 }).required();
@@ -31,7 +31,7 @@ async function signInHandler(
 		return;
 	}
 
-	const { error } = signInSchema.validate(request.body);
+	const { error } = SignInSchema.validate(request.body);
 
 	if (error) {
 		reply.code(400).send({
@@ -120,7 +120,7 @@ async function signInHandler(
 }
 
 // TODO: improve validation
-const signUpSchema = Joi.object({
+const SignUpSchema = Joi.object({
 	nickname: Joi.string().required(),
 	code: Joi.string().length(AUTH_LINKS_CODE_LENGTH).required(),
 }).required();
@@ -142,7 +142,7 @@ async function signUpHandler(
 		return;
 	}
 
-	const { error } = signUpSchema.validate(request.body);
+	const { error } = SignUpSchema.validate(request.body);
 
 	if (error) {
 		reply.code(400).send({

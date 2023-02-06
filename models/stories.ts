@@ -1,15 +1,25 @@
-import mongoose from 'mongoose';
+import mongoose, { type Document } from 'mongoose';
 
 export interface IStoryFrameChoice {
 	choiceId: number;
 	frameId: number;
 	text: string | null;
-	created: number;
+}
+
+export const allowedVarsExpect = ['Строка', 'Число'] as const;
+
+export type IStoryVarsExpect = (typeof allowedVarsExpect)[number];
+
+export interface IStoryVars {
+	name: string | null;
+	expect: IStoryVarsExpect;
+	value: string | null;
 }
 
 export interface IStoryFrame {
 	frameId: number;
 	imageId: string | null;
+	title: string | null;
 	text: string | null;
 
 	/* draft */
@@ -22,7 +32,11 @@ export interface IStoryFrame {
 	/* draft */
 
 	choices: Array<IStoryFrameChoice>;
-	created: number;
+}
+
+export interface IStoryGrabbingOffsets {
+	x: number;
+	y: number;
 }
 
 export interface IStories {
@@ -33,16 +47,14 @@ export interface IStories {
 	title: string | null;
 	description: string | null;
 	tags: Array<string>;
-	color: Array<number> | null;
+	color: Array<number>;
 	draft: boolean;
 
 	/* draft */
 
+	vars: Array<IStoryVars>;
 	frames: Array<IStoryFrame>;
-	grabbingOffsets: {
-		x: number;
-		y: number;
-	};
+	grabbingOffsets: IStoryGrabbingOffsets;
 	grabbingScale: number;
 
 	/* draft */
@@ -50,6 +62,14 @@ export interface IStories {
 	likes: Array<number>;
 	created: number;
 }
+
+export type IDocumentStories =
+	| (Document<unknown, any, IStories> &
+			IStories &
+			Required<{
+				_id: string;
+			}>)
+	| null;
 
 export const storiesModel = mongoose.model<IStories>(
 	'stories',
@@ -76,19 +96,18 @@ export const storiesModel = mongoose.model<IStories>(
 		},
 		tags: [
 			{
+				_id: false,
 				type: String,
 				required: true,
 			},
 		],
-		color: {
-			type: [
-				{
-					type: Number,
-					required: true,
-				},
-			],
-			default: null,
-		},
+		color: [
+			{
+				_id: false,
+				type: Number,
+				required: true,
+			},
+		],
 		draft: {
 			type: Boolean,
 			default: true,
@@ -96,13 +115,35 @@ export const storiesModel = mongoose.model<IStories>(
 
 		/* draft */
 
+		vars: [
+			{
+				_id: false,
+				name: {
+					type: String,
+					default: null,
+				},
+				expect: {
+					type: String,
+					required: true,
+				},
+				value: {
+					type: String,
+					default: null,
+				},
+			},
+		],
 		frames: [
 			{
+				_id: false,
 				frameId: {
 					type: Number,
 					required: true,
 				},
 				imageId: {
+					type: String,
+					default: null,
+				},
+				title: {
 					type: String,
 					default: null,
 				},
@@ -134,6 +175,7 @@ export const storiesModel = mongoose.model<IStories>(
 
 				choices: [
 					{
+						_id: false,
 						choiceId: {
 							type: Number,
 							required: true,
@@ -146,16 +188,8 @@ export const storiesModel = mongoose.model<IStories>(
 							type: String,
 							default: null,
 						},
-						created: {
-							type: Number,
-							default: Date.now,
-						},
 					},
 				],
-				created: {
-					type: Number,
-					default: Date.now,
-				},
 			},
 		],
 		grabbingOffsets: {
@@ -177,6 +211,7 @@ export const storiesModel = mongoose.model<IStories>(
 
 		likes: [
 			{
+				_id: false,
 				type: Number,
 				required: true,
 			},
