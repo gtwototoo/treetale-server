@@ -1,5 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import Joi from 'joi';
+import ms from 'ms';
 import { nanoid } from 'nanoid';
 import { randomUUID } from 'node:crypto';
 
@@ -78,6 +79,23 @@ async function signInHandler(
 	}
 
 	const email = user ? user.email : value;
+
+	const authLink = await authLinksModel.findOne({
+		email,
+		created: {
+			$gte: Date.now() - ms('10m'),
+		},
+	});
+
+	if (authLink) {
+		reply.code(202).send({
+			success: false,
+			message: 'Попробуйте немного позже',
+		});
+
+		return;
+	}
+
 	const code = nanoid(AUTH_LINKS_CODE_LENGTH);
 
 	await authLinksModel.create({
@@ -85,7 +103,7 @@ async function signInHandler(
 		code,
 	});
 
-	const authLink = `${process.env.CLIENT_URL}/&${code}`;
+	const authLinkHref = `${process.env.CLIENT_URL}/&${code}`;
 
 	const expiredText =
 		'\n\nСсылка действительна в течение 1 часа с момента регистрации.';
@@ -100,8 +118,8 @@ async function signInHandler(
 			skip_unsubscribe: 1,
 			body: {
 				plaintext: user
-					? `Для завершения входа, перейдите по ссылке ниже:\n${authLink}\n\n${expiredText}`
-					: `Для завершения регистрации, перейдите по ссылке ниже:\n${authLink}\n\n${expiredText}\n\nЕсли Вы не регистрировались на нашем сервисе — удалите или проигнорируйте это письмо.`,
+					? `Для завершения входа, перейдите по ссылке ниже:\n${authLinkHref}\n\n${expiredText}`
+					: `Для завершения регистрации, перейдите по ссылке ниже:\n${authLinkHref}\n\n${expiredText}\n\nЕсли Вы не регистрировались на нашем сервисе — удалите или проигнорируйте это письмо.`,
 			},
 			subject: user
 				? 'Подтверждение входа на TREESTORY'
