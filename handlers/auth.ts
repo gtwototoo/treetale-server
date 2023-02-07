@@ -106,7 +106,7 @@ async function signInHandler(
 	const authLinkHref = `${process.env.CLIENT_URL}/&${code}`;
 
 	const expiredText =
-		'\n\nСсылка действительна в течение 1 часа с момента регистрации.';
+		'Ссылка действительна в течение 1 часа с момента регистрации.';
 
 	await unisenderGo.sendEmail({
 		message: {
