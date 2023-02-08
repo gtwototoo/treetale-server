@@ -61,7 +61,7 @@ async function signInHandler(
 	const user = await usersModel.findOne({
 		$or: [
 			{
-				nickname: value,
+				name: value,
 			},
 			{
 				email: value,
@@ -139,14 +139,14 @@ async function signInHandler(
 
 // TODO: improve validation
 const SignUpSchema = Joi.object({
-	nickname: Joi.string().required(),
+	name: Joi.string().required(),
 	code: Joi.string().length(AUTH_LINKS_CODE_LENGTH).required(),
 }).required();
 
 async function signUpHandler(
 	request: FastifyRequest<{
 		Body: {
-			nickname: string;
+			name: string;
 			code: string;
 		};
 	}>,
@@ -171,7 +171,7 @@ async function signUpHandler(
 		return;
 	}
 
-	const { nickname, code } = request.body;
+	const { name, code } = request.body;
 
 	const authLink = await authLinksModel.findOne({
 		code,
@@ -187,7 +187,7 @@ async function signUpHandler(
 	}
 
 	const user = await usersModel.findOne({
-		nickname,
+		name,
 	});
 
 	if (user) {
@@ -208,7 +208,7 @@ async function signUpHandler(
 			userId: (await usersModel.countDocuments()) + 1,
 			sessionId,
 			email,
-			nickname,
+			name,
 		}),
 		authLinksModel.deleteMany({
 			email,

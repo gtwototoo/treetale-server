@@ -5,7 +5,8 @@ export interface IUsers {
 	userId: number;
 	sessionId: string | null;
 	email: string;
-	nickname: string;
+	description: string | null;
+	name: string;
 	avatarId: string | null;
 	created: number;
 }
@@ -25,7 +26,11 @@ export const usersModel = mongoose.model<IUsers>(
 			type: String,
 			required: true,
 		},
-		nickname: {
+		description: {
+			type: String,
+			default: null,
+		},
+		name: {
 			type: String,
 			required: true,
 		},

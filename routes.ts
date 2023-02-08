@@ -4,7 +4,7 @@ import type {
 	FastifyServerOptions,
 } from 'fastify';
 
-import { auth, images, session, story } from './handlers/index.js';
+import { auth, images, session, story, user } from './handlers/index.js';
 
 export function routes(
 	fastify: FastifyInstance,
@@ -12,7 +12,9 @@ export function routes(
 	done: (err?: FastifyError) => void
 ) {
 	fastify.get('/get-session', session.getSessionHandler);
-	fastify.post('/reuse-session', session.reuseSessionHandler);
+	fastify.post('/use-session', session.useSessionHandler);
+
+	fastify.post('/user/update', user.updateHandler);
 
 	fastify.post('/sign-in', auth.signInHandler);
 	fastify.post('/sign-up', auth.signUpHandler);

@@ -19,7 +19,7 @@ const ReuseSessionSchema = Joi.object({
 	code: Joi.string().length(AUTH_LINKS_CODE_LENGTH).required(),
 }).required();
 
-async function reuseSessionHandler(
+async function useSessionHandler(
 	request: FastifyRequest<{
 		Body: {
 			code: string;
@@ -95,5 +95,5 @@ async function reuseSessionHandler(
 
 export const session = {
 	getSessionHandler,
-	reuseSessionHandler,
+	useSessionHandler,
 };
