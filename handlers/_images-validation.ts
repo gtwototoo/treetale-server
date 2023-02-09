@@ -37,6 +37,15 @@ export async function validateStoryActions(
 			return;
 		}
 
+		if (story.imageId) {
+			reply.code(409).send({
+				success: false,
+				message: 'Загрузка фотографии невозможна',
+			});
+
+			return;
+		}
+
 		if (isFrame && frameId) {
 			const frame = story.frames.find((story) => story.frameId === +frameId);
 
@@ -44,6 +53,15 @@ export async function validateStoryActions(
 				reply.code(404).send({
 					success: false,
 					message: 'Фрейм не найден',
+				});
+
+				return;
+			}
+
+			if (frame.imageId) {
+				reply.code(409).send({
+					success: false,
+					message: 'Загрузка фотографии невозможна',
 				});
 
 				return;
