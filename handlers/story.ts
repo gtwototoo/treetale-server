@@ -5,6 +5,7 @@ import { STORIES_MAX_DRAFTS } from '../constants.js';
 import { useStory, useUser } from '../hooks.js';
 import {
 	allowedVarsExpect,
+	deleteImagesModel,
 	storiesModel,
 	type IStoryFrame,
 	type IStoryGrabbingOffsets,
@@ -137,7 +138,7 @@ async function editHandler(
 		Querystring: {
 			sections: IEditSections;
 		};
-		Body: IEditInformation | IEditVars | IEditArea;
+		Body: IEditInformation & IEditVars & IEditArea;
 	}>,
 	reply: FastifyReply
 ) {
@@ -167,20 +168,51 @@ async function editHandler(
 		return;
 	}
 
-	const updateOne = await storiesModel.updateOne(
-		{
-			storyId: request.params.id,
-		},
-		request.body
-	);
+	const story = await useStory(request);
 
-	if (!updateOne.matchedCount) {
+	if (!story) {
 		reply.code(404).send({
 			success: false,
 			message: 'История не найдена',
 		});
 
 		return;
+	}
+
+	if (sections === 'information') {
+		const { title, description, tags, color, draft } = request.body;
+
+		story.title = title;
+		story.description = description;
+		story.tags = tags;
+		story.color = color;
+		story.draft = draft;
+	} else if (sections === 'vars') {
+		const { vars } = request.body;
+
+		story.vars = vars;
+	} else if (sections === 'area') {
+		const { frames, grabbingOffsets, grabbingScale } = request.body;
+
+		for (const frame of story.frames) {
+			if (frame.imageId) {
+				const newFrame = frames.find(
+					({ frameId }) => frameId === frame.frameId
+				);
+
+				if (!newFrame) {
+					await deleteImagesModel.create({
+						imageId: frame.imageId,
+					});
+				} else {
+					newFrame.imageId = frame.imageId;
+				}
+			}
+		}
+
+		story.frames = frames;
+		story.grabbingOffsets = grabbingOffsets;
+		story.grabbingScale = grabbingScale;
 	}
 
 	reply.send({
@@ -209,7 +241,29 @@ async function deleteHandler(
 	const story = await useStory(request);
 
 	if (story) {
-		await story.delete();
+		const promises = [];
+
+		if (story.imageId) {
+			promises.push(
+				deleteImagesModel.create({
+					imageId: story.imageId,
+				})
+			);
+		}
+
+		for (const frame of story.frames) {
+			if (frame.imageId) {
+				promises.push(
+					deleteImagesModel.create({
+						imageId: frame.imageId,
+					})
+				);
+			}
+		}
+
+		promises.push(story.delete());
+
+		await Promise.all(promises);
 	}
 
 	reply.send({

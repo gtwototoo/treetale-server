@@ -4,6 +4,7 @@ import { IDocumentStories, storiesModel } from '../models/index.js';
 import type { IActions, IQueryStory } from './images.js';
 
 export async function validateStoryActions(
+	upload: boolean,
 	actions: IActions,
 	{ storyId, frameId }: IQueryStory,
 	reply: FastifyReply
@@ -37,10 +38,10 @@ export async function validateStoryActions(
 			return;
 		}
 
-		if (story.imageId) {
-			reply.code(409).send({
-				success: false,
-				message: 'Загрузка фотографии невозможна',
+		if (upload && story.imageId) {
+			reply.send({
+				success: true,
+				id: story.imageId,
 			});
 
 			return;
@@ -58,10 +59,10 @@ export async function validateStoryActions(
 				return;
 			}
 
-			if (frame.imageId) {
-				reply.code(409).send({
-					success: false,
-					message: 'Загрузка фотографии невозможна',
+			if (upload && frame.imageId) {
+				reply.send({
+					success: true,
+					id: frame.imageId,
 				});
 
 				return;

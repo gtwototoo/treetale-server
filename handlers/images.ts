@@ -89,6 +89,7 @@ async function uploadHandler(
 	}
 
 	const story = await validateStoryActions(
+		true,
 		actions,
 		{
 			storyId,
@@ -183,6 +184,7 @@ async function deleteHandler(
 	const { id, actions, storyId, frameId } = request.body;
 
 	const story = await validateStoryActions(
+		false,
 		actions,
 		{
 			storyId,
