@@ -44,8 +44,18 @@ export class Turnstile {
 			throw new Error(`Turnstile: Cloudflare could not verify the token`);
 		}
 
+		const { hostname } = new URL(`${process.env.CLIENT_URL}`);
+
+		if (hostname !== body.hostname) {
+			throw new Error(
+				`Turnstile: hostname mismatch: expected ${hostname}, got ${body.hostname}`
+			);
+		}
+
 		return body;
 	}
 }
 
-export const turnstile = new Turnstile(`${process.env.TURNSTILE_SECRET_KEY}`);
+export const turnstile = new Turnstile(
+	`${process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY}`
+);
