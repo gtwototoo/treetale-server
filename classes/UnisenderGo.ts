@@ -1,4 +1,4 @@
-import { gotScraping, type OptionsOfJSONResponseBody } from 'got-scraping';
+import { got, type OptionsOfJSONResponseBody } from 'got';
 
 interface IUnisenderGoResponse {
 	status: 'success' | 'error';
@@ -96,7 +96,7 @@ export class UnisenderGo {
 	}
 
 	r<T>(path: string, options: OptionsOfJSONResponseBody) {
-		return gotScraping.post<IUnisenderGoResponse & T>(
+		return got.post<IUnisenderGoResponse & T>(
 			`${process.env.UNISENDER_GO_API_URL}/${path}`,
 			{
 				...options,

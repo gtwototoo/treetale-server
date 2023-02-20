@@ -1,4 +1,4 @@
-import { gotScraping } from 'got-scraping';
+import { got } from 'got';
 
 interface TurnstileResponse {
 	success: boolean;
@@ -17,7 +17,7 @@ export class Turnstile {
 	}
 
 	async validate(address: string, token: string) {
-		const body = await gotScraping.post<TurnstileResponse>(
+		const { body } = await got.post<TurnstileResponse>(
 			'https://challenges.cloudflare.com/turnstile/v0/siteverify',
 			{
 				form: {
@@ -25,7 +25,6 @@ export class Turnstile {
 					response: token,
 					remoteip: address,
 				},
-				resolveBodyOnly: true,
 				responseType: 'json',
 			}
 		);

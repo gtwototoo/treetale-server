@@ -1,10 +1,11 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import FormData from 'form-data';
+import { got } from 'got';
 import Joi from 'joi';
-import { nanoid } from 'nanoid';
 
+import { isDevelopment } from '../helpers.js';
 import { useUser } from '../hooks.js';
-import { storiesModel } from '../models/index.js';
-import { cloudflare } from '../_cloudflare.js';
+import { deleteImagesModel, storiesModel } from '../models/index.js';
 import { validateStoryActions } from './_images-validation.js';
 
 const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif'];
@@ -98,26 +99,38 @@ async function uploadHandler(
 		reply
 	);
 
-	const id = nanoid();
-	const fileName = `${id}.${mimetype.replace('image/', '')}`;
-
 	const buffer = await data.toBuffer();
 
-	await cloudflare.createImageFromBuffer(
+	// upload
+	const form = new FormData();
+
+	form.append('image', buffer, {
+		knownLength: Buffer.byteLength(buffer),
+	});
+
+	const { imageId } = await got.post<{
+		imageId: string;
+		notChanged: boolean;
+	}>(
+		`${process.env.TIMAGES_API_URL}/upload?dev=${isDevelopment}&key=treestory`,
 		{
-			id,
-			fileName,
-		},
-		buffer
+			body: form,
+			headers: {
+				authorization: process.env.TIMAGES_API_KEY,
+				...form.getHeaders(),
+			},
+			responseType: 'json',
+			resolveBodyOnly: true,
+		}
 	);
 
 	if (actions === 'avatarId') {
-		user.avatarId = id;
+		user.avatarId = imageId;
 
 		await user.save();
 	} else if (story) {
 		if (actions === 'storyImageId') {
-			story.imageId = id;
+			story.imageId = imageId;
 
 			await story.save();
 		} else if (actions === 'storyFrameImageId' && frameId) {
@@ -127,7 +140,7 @@ async function uploadHandler(
 				},
 				{
 					$set: {
-						'frames.$.imageId': id,
+						'frames.$.imageId': imageId,
 					},
 				}
 			);
@@ -138,7 +151,7 @@ async function uploadHandler(
 
 	reply.send({
 		success: true,
-		id,
+		imageId,
 	});
 }
 
@@ -193,15 +206,9 @@ async function deleteHandler(
 		reply
 	);
 
-	try {
-		await cloudflare.deleteImage(id);
-	} catch (e) {
-		console.error(e);
-
-		if (!`${e}`.includes('Image not found')) {
-			throw new Error(`${e}`);
-		}
-	}
+	await deleteImagesModel.create({
+		imageId: id,
+	});
 
 	if (actions === 'avatarId') {
 		user.avatarId = null;

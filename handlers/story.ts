@@ -115,9 +115,9 @@ const EditAreaSchema = Joi.object({
 				hidden: Joi.boolean().required(),
 				choices: Joi.array()
 					.items({
-						choiceId: Joi.number().required(),
-						frameId: Joi.number().required(),
-						text: Joi.string().required(),
+						choiceId: Joi.number().allow(null).required(),
+						frameId: Joi.number().allow(null).required(),
+						text: Joi.string().allow(null).required(),
 					})
 					.required(),
 			})
@@ -214,6 +214,8 @@ async function editHandler(
 		story.grabbingOffsets = grabbingOffsets;
 		story.grabbingScale = grabbingScale;
 	}
+
+	await story.save();
 
 	reply.send({
 		success: true,
