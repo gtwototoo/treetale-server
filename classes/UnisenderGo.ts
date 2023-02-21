@@ -103,14 +103,13 @@ export class UnisenderGo {
 				headers: {
 					'X-API-KEY': this.key,
 				},
-				resolveBodyOnly: true,
 				responseType: 'json',
 			}
 		);
 	}
 
 	async sendEmail(json: IUnisenderGoEmailSendRequest) {
-		const body = await this.r<IUnisenderGoEmailSendResponse>(
+		const { body } = await this.r<IUnisenderGoEmailSendResponse>(
 			'email/send.json',
 			{
 				json,

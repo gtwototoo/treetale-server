@@ -19,7 +19,6 @@ cron.schedule('0 * * * *', async () => {
 			headers: {
 				authorization: process.env.TIMAGES_API_KEY,
 			},
-			responseType: 'json',
 		});
 
 		await image.remove();
