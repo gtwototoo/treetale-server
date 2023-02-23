@@ -110,7 +110,6 @@ async function uploadHandler(
 
 	const { imageId } = await got.post<{
 		imageId: string;
-		notChanged: boolean;
 	}>(
 		`${process.env.TIMAGES_API_URL}/upload?dev=${isDevelopment}&key=treestory`,
 		{
