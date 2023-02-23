@@ -18,7 +18,7 @@ server.setNotFoundHandler((_, reply) => {
 server.setErrorHandler((err, _, reply) => {
 	console.error(err);
 
-	reply.status(500).send('');
+	reply.status(reply.statusCode).send('');
 });
 
 server.register(cors, {
