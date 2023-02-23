@@ -1,9 +1,12 @@
+import {
+	parseCronExpression,
+	TimerBasedCronScheduler as scheduler,
+} from 'cron-schedule';
 import { got } from 'got';
-import cron from 'node-cron';
 
 import { authLinksModel, deleteImagesModel } from './models/index.js';
 
-cron.schedule('*/10 * * * *', async () => {
+scheduler.setInterval(parseCronExpression('*/10 * * * *'), async () => {
 	await authLinksModel.deleteMany({
 		expired: {
 			$lte: Date.now(),
@@ -11,7 +14,7 @@ cron.schedule('*/10 * * * *', async () => {
 	});
 });
 
-cron.schedule('0 * * * *', async () => {
+scheduler.setInterval(parseCronExpression('0 * * * *'), async () => {
 	const images = await deleteImagesModel.find();
 
 	for (const image of images) {
