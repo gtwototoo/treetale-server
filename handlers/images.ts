@@ -55,9 +55,9 @@ async function uploadHandler(
 		return;
 	}
 
-	const data = await request.file();
+	const file = await request.file();
 
-	if (!data) {
+	if (!file) {
 		reply.code(400).send({
 			success: false,
 			message: 'file not specified',
@@ -66,7 +66,7 @@ async function uploadHandler(
 		return;
 	}
 
-	const { fieldname, mimetype } = data;
+	const { fieldname, mimetype } = file;
 
 	const { actions, storyId, frameId } = request.query;
 
@@ -99,7 +99,15 @@ async function uploadHandler(
 		reply
 	);
 
-	const buffer = await data.toBuffer();
+	const buffer = await file.toBuffer();
+
+	if (file.file.truncated) {
+		reply.code(413).send({
+			error: true,
+		});
+
+		return;
+	}
 
 	// upload
 	const form = new FormData();
