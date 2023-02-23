@@ -3,7 +3,7 @@ import type { FastifyReply } from 'fastify';
 import { IDocumentStories, storiesModel } from '../models/index.js';
 import type { IActions, IQueryStory } from './images.js';
 
-export async function validateStoryActions(
+export async function validateSA(
 	upload: boolean,
 	actions: IActions,
 	{ storyId, frameId }: IQueryStory,

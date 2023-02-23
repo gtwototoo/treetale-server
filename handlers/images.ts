@@ -6,7 +6,7 @@ import Joi from 'joi';
 import { isDevelopment } from '../helpers.js';
 import { useUser } from '../hooks.js';
 import { deleteImagesModel, storiesModel } from '../models/index.js';
-import { validateStoryActions } from './_images-validation.js';
+import { validateSA } from './_images-validation.js';
 
 const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif'];
 
@@ -89,7 +89,7 @@ async function uploadHandler(
 		return;
 	}
 
-	const story = await validateStoryActions(
+	const story = await validateSA(
 		true,
 		actions,
 		{
@@ -196,7 +196,7 @@ async function deleteHandler(
 
 	const { id, actions, storyId, frameId } = request.body;
 
-	const story = await validateStoryActions(
+	const story = await validateSA(
 		false,
 		actions,
 		{
