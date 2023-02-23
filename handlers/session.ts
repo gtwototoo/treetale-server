@@ -10,7 +10,7 @@ async function getSessionHandler(request: FastifyRequest, reply: FastifyReply) {
 	const user = await useUser(request);
 
 	reply.send({
-		success: true,
+		error: false,
 		user,
 	});
 }
@@ -29,7 +29,7 @@ async function useSessionHandler(
 ) {
 	if (await useUser(request)) {
 		reply.code(401).send({
-			success: false,
+			error: true,
 		});
 
 		return;
@@ -39,7 +39,7 @@ async function useSessionHandler(
 
 	if (error) {
 		reply.code(400).send({
-			success: false,
+			error: true,
 			message: error.message,
 		});
 
@@ -54,7 +54,7 @@ async function useSessionHandler(
 
 	if (!authLink) {
 		reply.code(404).send({
-			success: false,
+			error: true,
 			message: 'Код авторизации не найден',
 		});
 
@@ -69,7 +69,7 @@ async function useSessionHandler(
 
 	if (!user) {
 		reply.send({
-			success: true,
+			error: false,
 			sessionId: null,
 		});
 
@@ -88,7 +88,7 @@ async function useSessionHandler(
 	]);
 
 	reply.send({
-		success: true,
+		error: false,
 		sessionId: reply.signCookie(sessionId),
 	});
 }

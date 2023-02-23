@@ -26,7 +26,7 @@ async function signInHandler(
 ) {
 	if (await useUser(request)) {
 		reply.code(401).send({
-			success: false,
+			error: true,
 		});
 
 		return;
@@ -36,7 +36,7 @@ async function signInHandler(
 
 	if (error) {
 		reply.code(400).send({
-			success: false,
+			error: true,
 			message: error.message,
 		});
 
@@ -51,7 +51,7 @@ async function signInHandler(
 		console.error(e);
 
 		reply.code(422).send({
-			success: false,
+			error: true,
 			message: 'Проверка на человека не пройдена',
 		});
 
@@ -71,7 +71,7 @@ async function signInHandler(
 
 	if (!user && !value.includes('@')) {
 		reply.code(404).send({
-			success: false,
+			error: true,
 			message: 'Пользователь не найден',
 		});
 
@@ -89,7 +89,7 @@ async function signInHandler(
 
 	if (authLink) {
 		reply.code(202).send({
-			success: false,
+			error: true,
 			message: 'Попробуйте немного позже',
 		});
 
@@ -130,7 +130,7 @@ async function signInHandler(
 	});
 
 	reply.send({
-		success: true,
+		error: false,
 		message: user
 			? 'На вашу почту отправлено письмо для подтверждения входа'
 			: 'На вашу почту отправлено письмо для завершения регистрации',
@@ -154,7 +154,7 @@ async function signUpHandler(
 ) {
 	if (await useUser(request)) {
 		reply.code(401).send({
-			success: false,
+			error: true,
 		});
 
 		return;
@@ -164,7 +164,7 @@ async function signUpHandler(
 
 	if (error) {
 		reply.code(400).send({
-			success: false,
+			error: true,
 			message: error.message,
 		});
 
@@ -179,7 +179,7 @@ async function signUpHandler(
 
 	if (!authLink) {
 		reply.code(404).send({
-			success: false,
+			error: true,
 			message: 'Код авторизации не найден',
 		});
 
@@ -192,7 +192,7 @@ async function signUpHandler(
 
 	if (user) {
 		reply.code(409).send({
-			success: false,
+			error: true,
 			message: 'Никнейм уже используется другим пользователем',
 		});
 
@@ -216,7 +216,7 @@ async function signUpHandler(
 	]);
 
 	reply.cookie('sessionId', sessionId, COOKIE_OPTIONS).send({
-		success: true,
+		error: false,
 	});
 }
 
@@ -225,7 +225,7 @@ async function signOutHandler(request: FastifyRequest, reply: FastifyReply) {
 
 	if (!user) {
 		reply.code(401).send({
-			success: false,
+			error: true,
 		});
 
 		return;
@@ -236,7 +236,7 @@ async function signOutHandler(request: FastifyRequest, reply: FastifyReply) {
 	await user.save();
 
 	reply.clearCookie('sessionId', COOKIE_OPTIONS).send({
-		success: true,
+		error: false,
 	});
 }
 

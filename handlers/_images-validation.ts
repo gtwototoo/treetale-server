@@ -14,8 +14,7 @@ export async function validateSA(
 	if (actions === 'storyImageId' || isFrame) {
 		if (!storyId || (isFrame && !frameId)) {
 			reply.code(400).send({
-				success: false,
-				message: 'storyId or frameId not specified',
+				error: true,
 			});
 
 			return;
@@ -31,7 +30,7 @@ export async function validateSA(
 
 		if (!story) {
 			reply.code(404).send({
-				success: false,
+				error: true,
 				message: 'История не найдена',
 			});
 
@@ -40,7 +39,7 @@ export async function validateSA(
 
 		if (upload && story.imageId) {
 			reply.send({
-				success: true,
+				error: false,
 				id: story.imageId,
 			});
 
@@ -52,7 +51,7 @@ export async function validateSA(
 
 			if (!frame) {
 				reply.code(404).send({
-					success: false,
+					error: true,
 					message: 'Фрейм не найден',
 				});
 
@@ -61,7 +60,7 @@ export async function validateSA(
 
 			if (upload && frame.imageId) {
 				reply.send({
-					success: true,
+					error: false,
 					id: frame.imageId,
 				});
 

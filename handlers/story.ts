@@ -17,7 +17,7 @@ async function createHandler(request: FastifyRequest, reply: FastifyReply) {
 
 	if (!user) {
 		reply.code(401).send({
-			success: false,
+			error: true,
 		});
 
 		return;
@@ -32,7 +32,7 @@ async function createHandler(request: FastifyRequest, reply: FastifyReply) {
 
 	if (storiesLength >= STORIES_MAX_DRAFTS) {
 		reply.code(403).send({
-			success: false,
+			error: true,
 			message: 'Превышено количество черновиков',
 		});
 
@@ -52,7 +52,7 @@ async function createHandler(request: FastifyRequest, reply: FastifyReply) {
 	});
 
 	reply.code(201).send({
-		success: true,
+		error: false,
 		storyId,
 	});
 }
@@ -161,7 +161,7 @@ async function editHandler(
 
 	if (error) {
 		reply.code(400).send({
-			success: false,
+			error: true,
 			message: error.message,
 		});
 
@@ -172,7 +172,7 @@ async function editHandler(
 
 	if (!story) {
 		reply.code(404).send({
-			success: false,
+			error: true,
 			message: 'История не найдена',
 		});
 
@@ -218,7 +218,7 @@ async function editHandler(
 	await story.save();
 
 	reply.send({
-		success: true,
+		error: false,
 	});
 }
 
@@ -234,7 +234,7 @@ async function deleteHandler(
 
 	if (!user) {
 		reply.code(401).send({
-			success: false,
+			error: true,
 		});
 
 		return;
@@ -269,7 +269,7 @@ async function deleteHandler(
 	}
 
 	reply.send({
-		success: true,
+		error: false,
 	});
 }
 
@@ -285,7 +285,7 @@ async function likeHandler(
 
 	if (!user) {
 		reply.code(401).send({
-			success: false,
+			error: true,
 		});
 
 		return;
@@ -295,7 +295,7 @@ async function likeHandler(
 
 	if (!story) {
 		reply.code(404).send({
-			success: false,
+			error: true,
 			message: 'История не найдена',
 		});
 
@@ -315,7 +315,7 @@ async function likeHandler(
 	await story.save();
 
 	reply.send({
-		success: true,
+		error: false,
 		liked: !liked,
 	});
 }

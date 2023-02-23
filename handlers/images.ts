@@ -49,7 +49,7 @@ async function uploadHandler(
 
 	if (!user) {
 		reply.code(401).send({
-			success: false,
+			error: true,
 		});
 
 		return;
@@ -59,8 +59,7 @@ async function uploadHandler(
 
 	if (!file) {
 		reply.code(400).send({
-			success: false,
-			message: 'file not specified',
+			error: true,
 		});
 
 		return;
@@ -82,7 +81,7 @@ async function uploadHandler(
 
 	if (error) {
 		reply.code(400).send({
-			success: false,
+			error: true,
 			message: error.message,
 		});
 
@@ -157,7 +156,7 @@ async function uploadHandler(
 	}
 
 	reply.send({
-		success: true,
+		error: false,
 		imageId,
 	});
 }
@@ -184,7 +183,7 @@ async function deleteHandler(
 
 	if (!user) {
 		reply.code(401).send({
-			success: false,
+			error: true,
 		});
 
 		return;
@@ -194,7 +193,7 @@ async function deleteHandler(
 
 	if (error) {
 		reply.code(400).send({
-			success: false,
+			error: true,
 			message: error.message,
 		});
 
@@ -243,7 +242,7 @@ async function deleteHandler(
 	}
 
 	reply.send({
-		success: true,
+		error: false,
 	});
 }
 

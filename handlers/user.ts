@@ -25,7 +25,7 @@ async function updateHandler(
 
 	if (!user) {
 		reply.code(401).send({
-			success: false,
+			error: true,
 		});
 
 		return;
@@ -35,7 +35,7 @@ async function updateHandler(
 
 	if (error) {
 		reply.code(400).send({
-			success: false,
+			error: true,
 			message: error.message,
 		});
 
@@ -56,7 +56,7 @@ async function updateHandler(
 
 		if (user2) {
 			reply.code(409).send({
-				success: false,
+				error: true,
 				message: 'Никнейм уже используется другим пользователем',
 			});
 
@@ -85,7 +85,7 @@ async function updateHandler(
 	}
 
 	reply.send({
-		success: true,
+		error: false,
 	});
 }
 
