@@ -148,7 +148,7 @@ async function uploadHandler(
 }
 
 const DeleteSchema = Joi.object({
-	id: Joi.string().length(21).required(),
+	id: Joi.string().uuid().required(),
 	actions: Joi.string()
 		.valid(...allowedActions)
 		.required(),
