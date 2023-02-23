@@ -8,7 +8,17 @@ import { useUser } from '../hooks.js';
 import { deleteImagesModel, storiesModel } from '../models/index.js';
 import { validateSA } from './_images-validation.js';
 
-const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif'];
+const allowedMimeTypes = [
+	'avif',
+	'jpg',
+	'jpeg',
+	'png',
+	'heif',
+	'heic',
+	'webp',
+	'tiff',
+	'gif',
+];
 
 const allowedActions = [
 	'avatarId',
@@ -26,7 +36,7 @@ export interface IQueryStory {
 const UploadSchema = Joi.object({
 	fieldname: Joi.string().valid('image').required(),
 	mimetype: Joi.string()
-		.valid(...allowedTypes)
+		.valid(...allowedMimeTypes)
 		.required(),
 
 	// query
