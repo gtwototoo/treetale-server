@@ -137,9 +137,8 @@ async function signInHandler(
 	});
 }
 
-// TODO: improve validation
 const SignUpSchema = Joi.object({
-	name: Joi.string().required(),
+	name: Joi.string().min(6).max(32).required(),
 	code: Joi.string().length(AUTH_LINKS_CODE_LENGTH).required(),
 }).required();
 

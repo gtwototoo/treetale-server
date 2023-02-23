@@ -6,8 +6,8 @@ import { usersModel } from '../models/index.js';
 
 // TODO: improve validation
 const UpdateSchema = Joi.object({
-	name: Joi.string().required(),
-	description: Joi.string().allow(null).required(),
+	name: Joi.string().min(6).max(32).required(),
+	description: Joi.string().allow(null).max(252).required(),
 	color: Joi.array().items(Joi.number()).required(),
 }).required();
 
