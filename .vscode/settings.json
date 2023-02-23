@@ -7,5 +7,6 @@
 		"source.sortMembers": true
 	},
 	"editor.tabSize": 3,
-	"editor.wordWrap": "on"
+	"editor.wordWrap": "on",
+	"typescript.tsdk": "node_modules\\typescript\\lib"
 }
