@@ -4,6 +4,7 @@ import etag from '@fastify/etag';
 import multipart from '@fastify/multipart';
 import fastify from 'fastify';
 
+import { UPLOAD_MAX_FILE_SIZE } from './constants.js';
 import { isDevelopment } from './helpers.js';
 import { routes } from './routes.js';
 
@@ -35,7 +36,11 @@ server.register(cookie, {
 	secret: process.env.COOKIE_SECRET,
 });
 
-server.register(multipart);
+server.register(multipart, {
+	limits: {
+		fileSize: UPLOAD_MAX_FILE_SIZE,
+	},
+});
 
 server.register(routes, {
 	prefix: '/v1/',
