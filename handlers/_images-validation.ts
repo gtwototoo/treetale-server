@@ -40,7 +40,7 @@ export async function validateSA(
 		if (upload && story.imageId) {
 			reply.send({
 				error: false,
-				id: story.imageId,
+				imageId: story.imageId,
 			});
 
 			return;
@@ -61,7 +61,7 @@ export async function validateSA(
 			if (upload && frame.imageId) {
 				reply.send({
 					error: false,
-					id: frame.imageId,
+					imageId: frame.imageId,
 				});
 
 				return;
