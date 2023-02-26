@@ -50,7 +50,7 @@ async function signInHandler(
 	} catch (e) {
 		console.error(e);
 
-		reply.code(422).send({
+		reply.code(429).send({
 			error: true,
 			message: 'Проверка на человека не пройдена',
 		});
