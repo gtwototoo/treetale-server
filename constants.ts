@@ -16,7 +16,7 @@ export const COOKIE_OPTIONS: CookieSerializeOptions = {
 };
 
 if (isProduction) {
-	const [, domain] = `${process.env.CLIENT_URL}`.split('//');
+	const [, domain] = `${process.env.TREESTORY_CLIENT_URL}`.split('//');
 
 	COOKIE_OPTIONS.domain = `.${domain}`;
 }

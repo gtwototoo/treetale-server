@@ -4,6 +4,7 @@ import {
 } from 'cron-schedule';
 import { got } from 'got';
 
+import { isDevelopment } from './helpers.js';
 import { authLinksModel, deleteImagesModel } from './models/index.js';
 
 scheduler.setInterval(parseCronExpression('*/10 * * * *'), async () => {
@@ -18,11 +19,14 @@ scheduler.setInterval(parseCronExpression('0 * * * *'), async () => {
 	const images = await deleteImagesModel.find();
 
 	for (const image of images) {
-		await got.delete(`${process.env.TIMAGES_API_URL}/${image.imageId}`, {
-			headers: {
-				authorization: process.env.TIMAGES_API_KEY,
-			},
-		});
+		await got.delete(
+			`${process.env.TIMAGES_API_URL}/${image.imageId}?dev=${isDevelopment}`,
+			{
+				headers: {
+					authorization: process.env.TIMAGES_API_KEY,
+				},
+			}
+		);
 
 		await image.remove();
 	}

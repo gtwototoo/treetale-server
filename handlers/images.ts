@@ -103,18 +103,16 @@ async function uploadHandler(
 
 	const { imageId } = await got.post<{
 		imageId: string;
-	}>(
-		`${process.env.TIMAGES_API_URL}/upload?dev=${isDevelopment}&key=treestory`,
-		{
-			body: form,
-			headers: {
-				authorization: process.env.TIMAGES_API_KEY,
-				...form.getHeaders(),
-			},
-			responseType: 'json',
-			resolveBodyOnly: true,
-		}
-	);
+		placeholder: string;
+	}>(`${process.env.TIMAGES_API_URL}/upload?dev=${isDevelopment}`, {
+		body: form,
+		headers: {
+			authorization: process.env.TIMAGES_API_KEY,
+			...form.getHeaders(),
+		},
+		responseType: 'json',
+		resolveBodyOnly: true,
+	});
 
 	if (actions === 'avatarId') {
 		user.avatarId = imageId;

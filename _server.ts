@@ -22,7 +22,7 @@ server.setErrorHandler((err, _, reply) => {
 });
 
 server.register(cors, {
-	origin: `${process.env.CLIENT_URL}`,
+	origin: `${process.env.TREESTORY_CLIENT_URL}`,
 	credentials: true,
 	preflightContinue: true,
 });

@@ -43,7 +43,7 @@ export class Turnstile {
 			throw new Error(`Turnstile: Cloudflare could not verify the token`);
 		}
 
-		const { hostname } = new URL(`${process.env.CLIENT_URL}`);
+		const { hostname } = new URL(`${process.env.TREESTORY_CLIENT_URL}`);
 
 		if (hostname !== body.hostname) {
 			throw new Error(

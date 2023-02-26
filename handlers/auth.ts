@@ -103,7 +103,7 @@ async function signInHandler(
 		code,
 	});
 
-	const authLinkHref = `${process.env.CLIENT_URL}/&${code}`;
+	const authLinkHref = `${process.env.TREESTORY_CLIENT_URL}/&${code}`;
 
 	const expiredText =
 		'Ссылка действительна в течение 1 часа с момента регистрации.';
