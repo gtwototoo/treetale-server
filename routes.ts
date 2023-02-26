@@ -13,8 +13,8 @@ export function routes(
 ) {
 	/* session */
 
-	fastify.get('/get-session', session.getSessionHandler);
-	fastify.post('/use-session', session.useSessionHandler);
+	fastify.get('/session', session.getSessionHandler);
+	fastify.post('/session', session.useSessionHandler);
 
 	// updates
 	fastify.post('/user/update', user.updateHandler);
