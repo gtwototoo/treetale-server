@@ -103,7 +103,7 @@ async function uploadHandler(
 
 	const { imageId } = await got.post<{
 		imageId: string;
-		placeholder: string;
+		placeholder: null;
 	}>(`${process.env.TIMAGES_API_URL}/upload?dev=${isDevelopment}`, {
 		body: form,
 		headers: {
