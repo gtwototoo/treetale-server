@@ -9,17 +9,20 @@ import { AUTH_LINKS_CODE_LENGTH, COOKIE_OPTIONS } from '../constants.js';
 import { useUser } from '../hooks.js';
 import { authLinksModel, usersModel } from '../models/index.js';
 
-// TODO: improve validation
 const SignInSchema = Joi.object({
-	value: Joi.string().required(),
-	turnstileToken: Joi.string().required(),
+	value: Joi.alternatives()
+		.try(Joi.string().email(), Joi.string().min(6).max(32))
+		.required(),
+	token: Joi.string()
+		.regex(/^0x4AAAAAAA/)
+		.required(),
 }).required();
 
 async function signInHandler(
 	request: FastifyRequest<{
 		Body: {
 			value: string;
-			turnstileToken: string;
+			token: string;
 		};
 	}>,
 	reply: FastifyReply
@@ -43,10 +46,10 @@ async function signInHandler(
 		return;
 	}
 
-	const { value, turnstileToken } = request.body;
+	const { value, token } = request.body;
 
 	try {
-		await turnstile.validate(request.ip, turnstileToken);
+		await turnstile.validate(request.ip, token);
 	} catch (e) {
 		console.error(e);
 

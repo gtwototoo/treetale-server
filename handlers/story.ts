@@ -79,50 +79,55 @@ interface IEditArea {
 	grabbingScale: number;
 }
 
-// TODO: improve validation
 const EditInformationSchema = Joi.object({
-	title: Joi.string().allow(null).required(),
-	description: Joi.string().allow(null).required(),
-	tags: Joi.array().items(Joi.string()).required(),
-	color: Joi.array().items(Joi.number()).required(),
+	title: Joi.when('draft', {
+		is: Joi.boolean().valid(false),
+		then: Joi.string().min(4).max(20).required(),
+		otherwise: Joi.string().allow(null).min(4).max(20),
+	}),
+	description: Joi.when('draft', {
+		is: Joi.boolean().valid(false),
+		then: Joi.string().max(55).required(),
+		otherwise: Joi.string().allow(null).max(55),
+	}),
+	tags: Joi.array().items(Joi.string().max(32)).max(12).required(),
+	color: Joi.array().items(Joi.number().integer()).max(3).required(),
 	draft: Joi.boolean().required(),
 }).required();
 
-// TODO: improve validation
 const EditVarsSchema = Joi.object({
 	vars: Joi.array()
 		.items(
 			Joi.object({
-				name: Joi.string().allow(null).required(),
-				expect: Joi.valid(...allowedVarsExpect).required(),
-				value: Joi.string().allow(null).required(),
+				name: Joi.string().allow(null).max(12),
+				expect: Joi.string()
+					.valid(...allowedVarsExpect)
+					.required(),
+				value: Joi.string().allow(null).max(32),
 			})
 		)
 		.required(),
 }).required();
 
-// TODO: improve validation
+const ChoiceSchema = Joi.object({
+	choiceId: Joi.number().integer().allow(null),
+	frameId: Joi.number().integer().allow(null),
+	text: Joi.string().allow(null).max(55),
+});
+
+const FrameSchema = Joi.object({
+	frameId: Joi.number().integer().required(),
+	title: Joi.string().max(32).allow(null),
+	text: Joi.string().max(55).allow(null),
+	x: Joi.number().required(),
+	y: Joi.number().required(),
+	rotated: Joi.boolean().required(),
+	hidden: Joi.boolean().required(),
+	choices: Joi.array().items(ChoiceSchema).max(10).required(),
+});
+
 const EditAreaSchema = Joi.object({
-	frames: Joi.array()
-		.items(
-			Joi.object({
-				frameId: Joi.number().required(),
-				title: Joi.string().allow(null).required(),
-				text: Joi.string().allow(null).required(),
-				x: Joi.number().required(),
-				y: Joi.number().required(),
-				rotated: Joi.boolean().required(),
-				hidden: Joi.boolean().required(),
-				choices: Joi.array()
-					.items({
-						choiceId: Joi.number().allow(null).required(),
-						frameId: Joi.number().allow(null).required(),
-						text: Joi.string().allow(null).required(),
-					})
-					.required(),
-			})
-		)
-		.required(),
+	frames: FrameSchema.required(),
 	grabbingOffsets: Joi.object({
 		x: Joi.number().required(),
 		y: Joi.number().required(),

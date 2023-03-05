@@ -4,11 +4,10 @@ import Joi from 'joi';
 import { useUser } from '../hooks.js';
 import { usersModel } from '../models/index.js';
 
-// TODO: improve validation
 const UpdateSchema = Joi.object({
 	name: Joi.string().min(6).max(32).required(),
-	description: Joi.string().allow(null).max(252).required(),
-	color: Joi.array().items(Joi.number()).required(),
+	description: Joi.string().allow(null).max(255),
+	color: Joi.array().items(Joi.number().integer()).max(3).required(),
 }).required();
 
 async function updateHandler(
