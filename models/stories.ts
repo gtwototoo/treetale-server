@@ -1,17 +1,14 @@
 import mongoose, { type Document } from 'mongoose';
 
+export interface IStoryGrabbingOffsets {
+	x: number;
+	y: number;
+}
+
 export interface IStoryFrameChoice {
 	choiceId: number;
 	frameId: number | null;
 	text: string | null;
-}
-
-export const allowedVarsExpect = ['Строка', 'Число'] as const;
-
-export interface IStoryVars {
-	name: string | null;
-	expect: (typeof allowedVarsExpect)[number];
-	value: string | null;
 }
 
 export interface IStoryFrame {
@@ -32,9 +29,12 @@ export interface IStoryFrame {
 	choices: Array<IStoryFrameChoice>;
 }
 
-export interface IStoryGrabbingOffsets {
-	x: number;
-	y: number;
+export const allowedVarsExpect = ['Строка', 'Число'] as const;
+
+export interface IStoryVars {
+	name: string | null;
+	expect: (typeof allowedVarsExpect)[number];
+	value: string | null;
 }
 
 export interface IStories {
