@@ -2,17 +2,15 @@ import mongoose, { type Document } from 'mongoose';
 
 export interface IStoryFrameChoice {
 	choiceId: number;
-	frameId: number;
+	frameId: number | null;
 	text: string | null;
 }
 
 export const allowedVarsExpect = ['Строка', 'Число'] as const;
 
-export type IStoryVarsExpect = (typeof allowedVarsExpect)[number];
-
 export interface IStoryVars {
 	name: string | null;
-	expect: IStoryVarsExpect;
+	expect: (typeof allowedVarsExpect)[number];
 	value: string | null;
 }
 

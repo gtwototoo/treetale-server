@@ -4,11 +4,11 @@ export interface IUsers {
 	_id: string;
 	userId: number;
 	sessionId: string | null;
+	avatarId: string | null;
 	email: string;
 	name: string;
 	color: Array<number>;
 	description: string | null;
-	avatarId: string | null;
 	created: number;
 }
 
@@ -20,6 +20,10 @@ export const usersModel = mongoose.model<IUsers>(
 			required: true,
 		},
 		sessionId: {
+			type: String,
+			default: null,
+		},
+		avatarId: {
 			type: String,
 			default: null,
 		},
@@ -42,10 +46,6 @@ export const usersModel = mongoose.model<IUsers>(
 				required: true,
 			},
 		],
-		avatarId: {
-			type: String,
-			default: null,
-		},
 		created: {
 			type: Number,
 			default: Date.now,

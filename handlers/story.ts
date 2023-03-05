@@ -110,7 +110,7 @@ const EditVarsSchema = Joi.object({
 }).required();
 
 const ChoiceSchema = Joi.object({
-	choiceId: Joi.number().integer().allow(null),
+	choiceId: Joi.number().integer().required(),
 	frameId: Joi.number().integer().allow(null),
 	text: Joi.string().allow(null).max(55),
 });
