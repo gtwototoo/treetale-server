@@ -13,9 +13,7 @@ const SignInSchema = Joi.object({
 	value: Joi.alternatives()
 		.try(Joi.string().email(), Joi.string().min(6).max(32))
 		.required(),
-	token: Joi.string()
-		.regex(/^0x4AAAAAAA/)
-		.required(),
+	token: Joi.string().required(),
 }).required();
 
 async function signInHandler(
