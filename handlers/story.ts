@@ -8,7 +8,7 @@ import {
 	deleteImagesModel,
 	storiesModel,
 	type IStoryFrame,
-	type IStoryGrabbingOffsets,
+	type IStoryOffset,
 	type IStoryVars,
 } from '../models/index.js';
 
@@ -75,8 +75,8 @@ interface IEditVars {
 
 interface IEditArea {
 	frames: Array<IStoryFrame>;
-	grabbingOffsets: IStoryGrabbingOffsets;
-	grabbingScale: number;
+	offset: IStoryOffset;
+	scale: number;
 }
 
 const EditInformationSchema = Joi.object({
@@ -128,11 +128,11 @@ const FrameSchema = Joi.object({
 
 const EditAreaSchema = Joi.object({
 	frames: FrameSchema.required(),
-	grabbingOffsets: Joi.object({
+	offset: Joi.object({
 		x: Joi.number().required(),
 		y: Joi.number().required(),
 	}).required(),
-	grabbingScale: Joi.number().required(),
+	scale: Joi.number().required(),
 }).required();
 
 async function editHandler(
@@ -197,7 +197,7 @@ async function editHandler(
 
 		story.vars = vars;
 	} else if (sections === 'area') {
-		const { frames, grabbingOffsets, grabbingScale } = request.body;
+		const { frames, offset, scale } = request.body;
 
 		for (const frame of story.frames) {
 			if (frame.imageId) {
@@ -216,8 +216,8 @@ async function editHandler(
 		}
 
 		story.frames = frames;
-		story.grabbingOffsets = grabbingOffsets;
-		story.grabbingScale = grabbingScale;
+		story.offset = offset;
+		story.scale = scale;
 	}
 
 	await story.save();

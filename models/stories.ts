@@ -1,6 +1,6 @@
 import mongoose, { type Document } from 'mongoose';
 
-export interface IStoryGrabbingOffsets {
+export interface IStoryOffset {
 	x: number;
 	y: number;
 }
@@ -52,8 +52,8 @@ export interface IStories {
 
 	vars: Array<IStoryVars>;
 	frames: Array<IStoryFrame>;
-	grabbingOffsets: IStoryGrabbingOffsets;
-	grabbingScale: number;
+	offset: IStoryOffset;
+	scale: number;
 
 	/* draft */
 
@@ -190,7 +190,7 @@ export const storiesModel = mongoose.model<IStories>(
 				],
 			},
 		],
-		grabbingOffsets: {
+		offset: {
 			x: {
 				type: Number,
 				default: 0,
@@ -200,7 +200,7 @@ export const storiesModel = mongoose.model<IStories>(
 				default: 0,
 			},
 		},
-		grabbingScale: {
+		scale: {
 			type: Number,
 			default: 100,
 		},
