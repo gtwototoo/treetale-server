@@ -62,7 +62,7 @@ export interface IStories {
 }
 
 export type IDocumentStories =
-	| (Document<unknown, any, IStories> &
+	| (Document<unknown, unknown, IStories> &
 			IStories &
 			Required<{
 				_id: string;
