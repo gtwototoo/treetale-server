@@ -116,10 +116,10 @@ async function signInHandler(
 
 	reply.send({
 		error: false,
-		message: user
+		message: authLinkHref
+		// message: user
 			// ? 'На вашу почту отправлено письмо для подтверждения входа'
-			? authLinkHref
-			: 'На вашу почту отправлено письмо для завершения регистрации',
+			// : 'На вашу почту отправлено письмо для завершения регистрации',
 	});
 }
 
