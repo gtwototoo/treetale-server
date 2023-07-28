@@ -268,7 +268,7 @@ async function deleteHandler(
 			}
 		}
 
-		promises.push(story.delete());
+		promises.push(story.deleteOne());
 
 		await Promise.all(promises);
 	}

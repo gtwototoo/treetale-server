@@ -1,7 +1,7 @@
 import {
 	parseCronExpression,
-	TimerBasedCronScheduler as scheduler,
 } from 'cron-schedule';
+import { TimerBasedCronScheduler as scheduler } from 'cron-schedule/schedulers/timer-based.js';
 import { got } from 'got';
 
 import { isDevelopment } from './helpers.js';
@@ -28,6 +28,6 @@ scheduler.setInterval(parseCronExpression('0 * * * *'), async () => {
 			}
 		);
 
-		await image.remove();
+		await image.deleteOne();
 	}
 });

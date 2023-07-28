@@ -10,12 +10,11 @@
 		"esModuleInterop": true,
 		"forceConsistentCasingInFileNames": true,
 		"isolatedModules": false,
-		"moduleResolution": "Node",
+		"moduleResolution": "nodenext",
 		"noEmit": false,
 		"skipLibCheck": true,
 		"resolveJsonModule": true,
 		"incremental": true,
-		"importsNotUsedAsValues": "error"
 	},
 	"exclude": ["build"],
 	"include": ["./**/*.ts", "./typings.d.ts"]
