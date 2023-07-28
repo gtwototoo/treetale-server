@@ -4,7 +4,6 @@ import ms from 'ms';
 import { nanoid } from 'nanoid';
 import { randomUUID } from 'node:crypto';
 
-import { turnstile, unisenderGo } from '../classes/index.js';
 import { AUTH_LINKS_CODE_LENGTH, COOKIE_OPTIONS } from '../constants.js';
 import { useUser } from '../hooks.js';
 import { authLinksModel, usersModel } from '../models/index.js';
@@ -13,14 +12,12 @@ const SignInSchema = Joi.object({
 	value: Joi.alternatives()
 		.try(Joi.string().email(), Joi.string().min(6).max(32))
 		.required(),
-	token: Joi.string().required(),
 }).required();
 
 async function signInHandler(
 	request: FastifyRequest<{
 		Body: {
 			value: string;
-			token: string;
 		};
 	}>,
 	reply: FastifyReply
@@ -44,20 +41,7 @@ async function signInHandler(
 		return;
 	}
 
-	const { value, token } = request.body;
-
-	try {
-		await turnstile.validate(request.ip, token);
-	} catch (e) {
-		console.error(e);
-
-		reply.code(429).send({
-			error: true,
-			message: 'Проверка на человека не пройдена',
-		});
-
-		return;
-	}
+	const { value } = request.body;
 
 	const user = await usersModel.findOne({
 		$or: [
@@ -106,34 +90,35 @@ async function signInHandler(
 
 	const authLinkHref = `${process.env.TREESTORY_CLIENT_URL}/&${code}`;
 
-	const expiredText =
-		'Ссылка действительна в течение 1 часа с момента регистрации.';
+	// const expiredText =
+	// 	'Ссылка действительна в течение 1 часа с момента регистрации.';
 
-	await unisenderGo.sendEmail({
-		message: {
-			recipients: [
-				{
-					email,
-				},
-			],
-			skip_unsubscribe: 1,
-			body: {
-				plaintext: user
-					? `Для завершения входа, перейдите по ссылке ниже:\n${authLinkHref}\n\n${expiredText}`
-					: `Для завершения регистрации, перейдите по ссылке ниже:\n${authLinkHref}\n\n${expiredText}\n\nЕсли Вы не регистрировались на нашем сервисе — удалите или проигнорируйте это письмо.`,
-			},
-			subject: user
-				? 'Подтверждение входа на TREESTORY'
-				: 'Завершение регистрации на TREESTORY',
-			from_email: 'noreply@treestory.ru',
-			track_links: 0,
-		},
-	});
+	// await unisenderGo.sendEmail({
+	// 	message: {
+	// 		recipients: [
+	// 			{
+	// 				email,
+	// 			},
+	// 		],
+	// 		skip_unsubscribe: 1,
+	// 		body: {
+	// 			plaintext: user
+	// 				? `Для завершения входа, перейдите по ссылке ниже:\n${authLinkHref}\n\n${expiredText}`
+	// 				: `Для завершения регистрации, перейдите по ссылке ниже:\n${authLinkHref}\n\n${expiredText}\n\nЕсли Вы не регистрировались на нашем сервисе — удалите или проигнорируйте это письмо.`,
+	// 		},
+	// 		subject: user
+	// 			? 'Подтверждение входа на TREESTORY'
+	// 			: 'Завершение регистрации на TREESTORY',
+	// 		from_email: 'noreply@treestory.ru',
+	// 		track_links: 0,
+	// 	},
+	// });
 
 	reply.send({
 		error: false,
 		message: user
-			? 'На вашу почту отправлено письмо для подтверждения входа'
+			// ? 'На вашу почту отправлено письмо для подтверждения входа'
+			? authLinkHref
 			: 'На вашу почту отправлено письмо для завершения регистрации',
 	});
 }
