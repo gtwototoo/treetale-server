@@ -1,3 +1,3 @@
-# treestory-server
+# treetale-server
 
-treestory-server
+treetale-server

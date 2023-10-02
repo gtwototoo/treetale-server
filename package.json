@@ -1,6 +1,6 @@
 {
-	"name": "treestory-server",
-	"description": "treestory-server",
+	"name": "treetale-server",
+	"description": "treetale-server",
 	"type": "module",
 	"main": "./build/loader.js",
 	"exports": "./build/loader.js",
@@ -31,16 +31,16 @@
 		"nanoid": "^4.0.2"
 	},
 	"devDependencies": {
-		"@types/ms": "^0.7.31",
-		"@types/node": "^20.4.5",
-		"@typescript-eslint/eslint-plugin": "^6.2.0",
-		"@typescript-eslint/parser": "^6.2.0",
-		"eslint": "^8.45.0",
-		"eslint-config-prettier": "^8.9.0",
+		"@types/ms": "^0.7.32",
+		"@types/node": "^20.7.1",
+		"@typescript-eslint/eslint-plugin": "^6.7.3",
+		"@typescript-eslint/parser": "^6.7.3",
+		"eslint": "^8.50.0",
+		"eslint-config-prettier": "^9.0.0",
 		"nodemon": "^3.0.1",
-		"prettier": "^3.0.0",
+		"prettier": "^3.0.3",
 		"ts-node": "^10.9.1",
-		"typescript": "^5.1.6",
-		"typescript-coverage-report": "^0.7.0"
+		"typescript": "^5.2.2",
+		"typescript-coverage-report": "^0.8.0"
 	}
 }

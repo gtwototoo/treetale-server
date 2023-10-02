@@ -14,7 +14,7 @@
 		"noEmit": false,
 		"skipLibCheck": true,
 		"resolveJsonModule": true,
-		"incremental": true,
+		"incremental": true
 	},
 	"exclude": ["build"],
 	"include": ["./**/*.ts", "./typings.d.ts"]

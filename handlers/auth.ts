@@ -20,7 +20,7 @@ async function signInHandler(
 			value: string;
 		};
 	}>,
-	reply: FastifyReply
+	reply: FastifyReply,
 ) {
 	if (await useUser(request)) {
 		reply.code(401).send({
@@ -88,7 +88,7 @@ async function signInHandler(
 		code,
 	});
 
-	const authLinkHref = `${process.env.TREESTORY_CLIENT_URL}/&${code}`;
+	const authLinkHref = `${process.env.TREETALE_CLIENT_URL}/&${code}`;
 
 	// const expiredText =
 	// 	'Ссылка действительна в течение 1 часа с момента регистрации.';
@@ -107,19 +107,19 @@ async function signInHandler(
 	// 				: `Для завершения регистрации, перейдите по ссылке ниже:\n${authLinkHref}\n\n${expiredText}\n\nЕсли Вы не регистрировались на нашем сервисе — удалите или проигнорируйте это письмо.`,
 	// 		},
 	// 		subject: user
-	// 			? 'Подтверждение входа на TREESTORY'
-	// 			: 'Завершение регистрации на TREESTORY',
-	// 		from_email: 'noreply@treestory.ru',
+	// 			? 'Подтверждение входа на TREETALE'
+	// 			: 'Завершение регистрации на TREETALE',
+	// 		from_email: 'noreply@treetale.ru',
 	// 		track_links: 0,
 	// 	},
 	// });
 
 	reply.send({
 		error: false,
-		message: authLinkHref
+		message: authLinkHref,
 		// message: user
-			// ? 'На вашу почту отправлено письмо для подтверждения входа'
-			// : 'На вашу почту отправлено письмо для завершения регистрации',
+		// ? 'На вашу почту отправлено письмо для подтверждения входа'
+		// : 'На вашу почту отправлено письмо для завершения регистрации',
 	});
 }
 
@@ -135,7 +135,7 @@ async function signUpHandler(
 			code: string;
 		};
 	}>,
-	reply: FastifyReply
+	reply: FastifyReply,
 ) {
 	if (await useUser(request)) {
 		reply.code(401).send({
