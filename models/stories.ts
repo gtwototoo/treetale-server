@@ -53,7 +53,7 @@ export interface IStories {
 	vars: Array<IStoryVars>;
 	frames: Array<IStoryFrame>;
 	offset: IStoryOffset;
-	scale: number;
+	zoom: number;
 
 	/* draft */
 
@@ -200,7 +200,7 @@ export const storiesModel = mongoose.model<IStories>(
 				default: 0,
 			},
 		},
-		scale: {
+		zoom: {
 			type: Number,
 			default: 100,
 		},
@@ -218,5 +218,5 @@ export const storiesModel = mongoose.model<IStories>(
 			type: Number,
 			default: Date.now,
 		},
-	})
+	}),
 );

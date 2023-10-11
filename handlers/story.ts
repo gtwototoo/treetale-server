@@ -76,7 +76,7 @@ interface IEditVars {
 interface IEditArea {
 	frames: Array<IStoryFrame>;
 	offset: IStoryOffset;
-	scale: number;
+	zoom: number;
 }
 
 const EditInformationSchema = Joi.object({
@@ -104,7 +104,7 @@ const EditVarsSchema = Joi.object({
 					.valid(...allowedVarsExpect)
 					.required(),
 				value: Joi.string().allow(null).max(32),
-			})
+			}),
 		)
 		.required(),
 }).required();
@@ -132,7 +132,7 @@ const EditAreaSchema = Joi.object({
 		x: Joi.number().required(),
 		y: Joi.number().required(),
 	}).required(),
-	scale: Joi.number().required(),
+	zoom: Joi.number().required(),
 }).required();
 
 async function editHandler(
@@ -145,7 +145,7 @@ async function editHandler(
 		};
 		Body: IEditInformation & IEditVars & IEditArea;
 	}>,
-	reply: FastifyReply
+	reply: FastifyReply,
 ) {
 	const { sections } = request.query;
 
@@ -197,12 +197,12 @@ async function editHandler(
 
 		story.vars = vars;
 	} else if (sections === 'area') {
-		const { frames, offset, scale } = request.body;
+		const { frames, offset, zoom } = request.body;
 
 		for (const frame of story.frames) {
 			if (frame.imageId) {
 				const newFrame = frames.find(
-					({ frameId }) => frameId === frame.frameId
+					({ frameId }) => frameId === frame.frameId,
 				);
 
 				if (!newFrame) {
@@ -217,7 +217,7 @@ async function editHandler(
 
 		story.frames = frames;
 		story.offset = offset;
-		story.scale = scale;
+		story.zoom = zoom;
 	}
 
 	await story.save();
@@ -233,7 +233,7 @@ async function deleteHandler(
 			id: string;
 		};
 	}>,
-	reply: FastifyReply
+	reply: FastifyReply,
 ) {
 	const user = await useUser(request);
 
@@ -254,7 +254,7 @@ async function deleteHandler(
 			promises.push(
 				deleteImagesModel.create({
 					imageId: story.imageId,
-				})
+				}),
 			);
 		}
 
@@ -263,7 +263,7 @@ async function deleteHandler(
 				promises.push(
 					deleteImagesModel.create({
 						imageId: frame.imageId,
-					})
+					}),
 				);
 			}
 		}
@@ -284,7 +284,7 @@ async function likeHandler(
 			id: string;
 		};
 	}>,
-	reply: FastifyReply
+	reply: FastifyReply,
 ) {
 	const user = await useUser(request);
 
