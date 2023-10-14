@@ -6,7 +6,7 @@ import { usersModel } from '../models/index.js';
 
 const UpdateSchema = Joi.object({
 	name: Joi.string().min(6).max(32).required(),
-	description: Joi.string().allow(null).max(255),
+	description: Joi.string().allow('').max(255),
 	color: Joi.array().items(Joi.number().integer()).max(3).required(),
 }).required();
 
@@ -18,7 +18,7 @@ async function updateHandler(
 			color: Array<number>;
 		};
 	}>,
-	reply: FastifyReply
+	reply: FastifyReply,
 ) {
 	const user = await useUser(request);
 

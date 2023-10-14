@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 
-import { isDevelopment } from './helpers.js';
 import { server } from './_server.js';
+import { isDevelopment } from './helpers.js';
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
@@ -16,14 +16,14 @@ async function main() {
 		autoIndex: isDevelopment,
 	});
 
-	console.log('mongodb connected');
+	console.info('mongodb connected');
 
 	await server.listen({
 		port,
 		host: '::',
 	});
 
-	console.log(`server started on port ${port}`);
+	console.info(`server started on port ${port}`);
 
 	await import('./cron.js');
 }

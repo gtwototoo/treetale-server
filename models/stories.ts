@@ -29,7 +29,7 @@ export interface IStoryFrame {
 	choices: Array<IStoryFrameChoice>;
 }
 
-export const allowedVarsExpect = ['Строка', 'Число'] as const;
+export const allowedVarsExpect = ['Строка', 'Число', 'Да/Нет'] as const;
 
 export interface IStoryVars {
 	name: string | null;
