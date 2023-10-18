@@ -82,13 +82,13 @@ interface IEditArea {
 const EditInformationSchema = Joi.object({
 	title: Joi.when('draft', {
 		is: Joi.boolean().valid(false),
-		then: Joi.string().min(4).max(20).required(),
-		otherwise: Joi.string().allow(null).min(4).max(20),
+		then: Joi.string().min(4).max(50).required(),
+		otherwise: Joi.string().allow(null).min(4).max(50),
 	}),
 	description: Joi.when('draft', {
 		is: Joi.boolean().valid(false),
-		then: Joi.string().max(55).required(),
-		otherwise: Joi.string().allow(null).max(55),
+		then: Joi.string().max(500).required(),
+		otherwise: Joi.string().allow(null).max(500),
 	}),
 	tags: Joi.array().items(Joi.string().max(32)).max(12).required(),
 	color: Joi.array().items(Joi.number().integer()).max(3).required(),
@@ -111,23 +111,37 @@ const EditVarsSchema = Joi.object({
 
 const ChoiceSchema = Joi.object({
 	choiceId: Joi.number().integer().required(),
+	mathOperations: Joi.array().items(
+		Joi.object({
+			variable: Joi.string(),
+			value: Joi.string(),
+			symbol: Joi.string(),
+		}),
+	),
+	logicOperations: Joi.array().items(
+		Joi.object({
+			variable: Joi.string(),
+			value: Joi.string(),
+			symbol: Joi.string(),
+		}),
+	),
 	frameId: Joi.number().integer().allow(null),
 	text: Joi.string().allow(null).max(55),
 });
 
 const FrameSchema = Joi.object({
 	frameId: Joi.number().integer().required(),
-	title: Joi.string().max(32).allow(null),
-	text: Joi.string().max(55).allow(null),
+	imageId: Joi.number().integer().allow(null),
+	title: Joi.string().max(100).allow(null),
+	text: Joi.string().max(500).allow(null),
 	x: Joi.number().required(),
 	y: Joi.number().required(),
-	rotated: Joi.boolean().required(),
 	hidden: Joi.boolean().required(),
 	choices: Joi.array().items(ChoiceSchema).max(10).required(),
 });
 
 const EditAreaSchema = Joi.object({
-	frames: FrameSchema.required(),
+	frames: Joi.array().items(FrameSchema).required(),
 	offset: Joi.object({
 		x: Joi.number().required(),
 		y: Joi.number().required(),

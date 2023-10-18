@@ -21,7 +21,6 @@ export interface IStoryFrame {
 
 	x: number;
 	y: number;
-	rotated: boolean;
 	hidden: boolean;
 
 	/* draft */
@@ -160,10 +159,6 @@ export const storiesModel = mongoose.model<IStories>(
 					type: Number,
 					default: 0,
 				},
-				rotated: {
-					type: Boolean,
-					default: false,
-				},
 				hidden: {
 					type: Boolean,
 					default: false,
@@ -178,6 +173,38 @@ export const storiesModel = mongoose.model<IStories>(
 							type: Number,
 							required: true,
 						},
+						logicOperations: [
+							{
+								variable: {
+									type: Number,
+									default: null,
+								},
+								value: {
+									type: Number,
+									default: null,
+								},
+								symbol: {
+									type: Number,
+									default: null,
+								},
+							},
+						],
+						mathOperations: [
+							{
+								variable: {
+									type: Number,
+									default: null,
+								},
+								value: {
+									type: Number,
+									default: null,
+								},
+								symbol: {
+									type: Number,
+									default: null,
+								},
+							},
+						],
 						frameId: {
 							type: Number,
 							default: null,
