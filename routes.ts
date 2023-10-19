@@ -4,12 +4,19 @@ import type {
 	FastifyServerOptions,
 } from 'fastify';
 
-import { auth, images, session, story, user } from './handlers/index.js';
+import {
+	auth,
+	images,
+	progress,
+	session,
+	story,
+	user,
+} from './handlers/index.js';
 
 export function routes(
 	fastify: FastifyInstance,
 	_: FastifyServerOptions,
-	done: (err?: FastifyError) => void
+	done: (err?: FastifyError) => void,
 ) {
 	/* session */
 
@@ -46,6 +53,8 @@ export function routes(
 	fastify.put('/story/:id/like', story.likeHandler);
 
 	/* story */
+
+	fastify.post('/progress/:storyId', progress.updateOrCreateHandler);
 
 	done();
 }
