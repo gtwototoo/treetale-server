@@ -126,14 +126,14 @@ const ChoiceSchema = Joi.object({
 		}),
 	),
 	frameId: Joi.number().integer().allow(null),
-	text: Joi.string().allow(null).max(55),
+	text: Joi.string().allow(null).max(100),
 });
 
 const FrameSchema = Joi.object({
 	frameId: Joi.number().integer().required(),
 	imageId: Joi.number().integer().allow(null),
 	title: Joi.string().max(100).allow(null),
-	text: Joi.string().max(500).allow(null),
+	text: Joi.string().max(1500).allow(null),
 	x: Joi.number().required(),
 	y: Joi.number().required(),
 	hidden: Joi.boolean().required(),
