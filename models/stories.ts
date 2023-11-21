@@ -176,15 +176,15 @@ export const storiesModel = mongoose.model<IStories>(
 						logicOperations: [
 							{
 								variable: {
-									type: Number,
+									type: String,
 									default: null,
 								},
 								value: {
-									type: Number,
+									type: String,
 									default: null,
 								},
 								symbol: {
-									type: Number,
+									type: String,
 									default: null,
 								},
 							},
@@ -192,15 +192,15 @@ export const storiesModel = mongoose.model<IStories>(
 						mathOperations: [
 							{
 								variable: {
-									type: Number,
+									type: String,
 									default: null,
 								},
 								value: {
-									type: Number,
+									type: String,
 									default: null,
 								},
 								symbol: {
-									type: Number,
+									type: String,
 									default: null,
 								},
 							},

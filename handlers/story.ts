@@ -116,6 +116,7 @@ const ChoiceSchema = Joi.object({
 			variable: Joi.string(),
 			value: Joi.string(),
 			symbol: Joi.string(),
+			_id: Joi.string(),
 		}),
 	),
 	logicOperations: Joi.array().items(
@@ -123,6 +124,7 @@ const ChoiceSchema = Joi.object({
 			variable: Joi.string(),
 			value: Joi.string(),
 			symbol: Joi.string(),
+			_id: Joi.string(),
 		}),
 	),
 	frameId: Joi.number().integer().allow(null),
