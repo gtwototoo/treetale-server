@@ -4,7 +4,7 @@ export interface IUsers {
 	_id: string;
 	userId: number;
 	sessionId: string | null;
-	avatarId: string | null;
+	imageUrl: string | null;
 	email: string;
 	name: string;
 	color: Array<number>;
@@ -23,7 +23,7 @@ export const usersModel = mongoose.model<IUsers>(
 			type: String,
 			default: null,
 		},
-		avatarId: {
+		imageUrl: {
 			type: String,
 			default: null,
 		},
@@ -50,5 +50,5 @@ export const usersModel = mongoose.model<IUsers>(
 			type: Number,
 			default: Date.now,
 		},
-	})
+	}),
 );

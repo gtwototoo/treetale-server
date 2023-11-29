@@ -13,7 +13,7 @@ export interface IStoryFrameChoice {
 
 export interface IStoryFrame {
 	frameId: number;
-	imageId: string | null;
+	imageUrl: string | null;
 	title: string | null;
 	text: string | null;
 
@@ -40,7 +40,7 @@ export interface IStories {
 	_id: string;
 	storyId: number;
 	userId: number;
-	imageId: string | null;
+	imageUrl: string | null;
 	title: string | null;
 	description: string | null;
 	tags: Array<string>;
@@ -79,7 +79,7 @@ export const storiesModel = mongoose.model<IStories>(
 			type: Number,
 			required: true,
 		},
-		imageId: {
+		imageUrl: {
 			type: String,
 			default: null,
 		},
@@ -136,7 +136,7 @@ export const storiesModel = mongoose.model<IStories>(
 					type: Number,
 					required: true,
 				},
-				imageId: {
+				imageUrl: {
 					type: String,
 					default: null,
 				},

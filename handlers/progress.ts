@@ -1,8 +1,8 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import Joi from 'joi';
 
 import { useUser } from '../hooks.js';
 import { ProgressModel } from '../models/progresses.js';
+import { ProgressSchema } from '../schemas/progress.js';
 
 type TRequest = FastifyRequest<{
 	Params: {
@@ -12,10 +12,6 @@ type TRequest = FastifyRequest<{
 		choiceId: number;
 	};
 }>;
-
-const ProgressSchema = Joi.object({
-	choiceId: Joi.number().integer().required(),
-});
 
 async function updateOrCreateHandler(request: TRequest, reply: FastifyReply) {
 	const user = await useUser(request);

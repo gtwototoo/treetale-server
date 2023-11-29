@@ -1,71 +1,51 @@
-import type { FastifyReply } from 'fastify';
+import type { IQueryStory, TFolderName } from './s3.js';
 
-import { IDocumentStories, storiesModel } from '../models/index.js';
-import type { IActions, IQueryStory } from './images.js';
+import type { FastifyReply } from 'fastify';
+import { storiesModel } from '../models/index.js';
+import { throwError } from '../utils/error.js';
 
 export async function validateSA(
 	upload: boolean,
-	actions: IActions,
+	folder: TFolderName,
 	{ storyId, frameId }: IQueryStory,
-	reply: FastifyReply
+	reply: FastifyReply,
 ) {
-	const isFrame = actions === 'storyFrameImageId';
+	const isFrameFolder = folder === 'frames';
+	const isStoryFolder = folder === 'stories';
 
-	if (actions === 'storyImageId' || isFrame) {
-		if (!storyId || (isFrame && !frameId)) {
-			reply.code(400).send({
-				error: true,
+	if (!storyId || (isFrameFolder && !frameId)) {
+		return throwError(reply, 400);
+	}
+
+	const story = await storiesModel.findOne({
+		storyId: +storyId,
+	});
+
+	if (!story) return throwError(reply, 404, 'История не найдена');
+
+	if (isStoryFolder) {
+		if (upload && story.imageUrl) {
+			reply.send({
+				error: false,
+				imageUrl: story.imageUrl,
 			});
 
 			return;
 		}
 	}
 
-	let story: IDocumentStories | undefined = undefined;
+	if (isFrameFolder && frameId) {
+		const frame = story.frames.find((story) => story.frameId === +frameId);
 
-	if (storyId) {
-		story = await storiesModel.findOne({
-			storyId: +storyId,
-		});
+		if (!frame) return throwError(reply, 404, 'Фрейм не найден');
 
-		if (!story) {
-			reply.code(404).send({
-				error: true,
-				message: 'История не найдена',
-			});
-
-			return;
-		}
-
-		if (upload && story.imageId) {
+		if (upload && frame.imageUrl) {
 			reply.send({
 				error: false,
-				imageId: story.imageId,
+				imageUrl: frame.imageUrl,
 			});
 
 			return;
-		}
-
-		if (isFrame && frameId) {
-			const frame = story.frames.find((story) => story.frameId === +frameId);
-
-			if (!frame) {
-				reply.code(404).send({
-					error: true,
-					message: 'Фрейм не найден',
-				});
-
-				return;
-			}
-
-			if (upload && frame.imageId) {
-				reply.send({
-					error: false,
-					imageId: frame.imageId,
-				});
-
-				return;
-			}
 		}
 	}
 

@@ -1,16 +1,19 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import Joi from 'joi';
 
 import { STORIES_MAX_DRAFTS } from '../constants.js';
 import { useStory, useUser } from '../hooks.js';
 import {
-	allowedVarsExpect,
 	deleteImagesModel,
 	storiesModel,
 	type IStoryFrame,
 	type IStoryOffset,
 	type IStoryVars,
 } from '../models/index.js';
+import {
+	EditAreaSchema,
+	EditInformationSchema,
+	EditVarsSchema,
+} from '../schemas/story.js';
 
 async function createHandler(request: FastifyRequest, reply: FastifyReply) {
 	const user = await useUser(request);
@@ -79,78 +82,6 @@ interface IEditArea {
 	zoom: number;
 }
 
-const EditInformationSchema = Joi.object({
-	title: Joi.when('draft', {
-		is: Joi.boolean().valid(false),
-		then: Joi.string().min(4).max(50).required(),
-		otherwise: Joi.string().allow(null).min(4).max(50),
-	}),
-	description: Joi.when('draft', {
-		is: Joi.boolean().valid(false),
-		then: Joi.string().max(500).required(),
-		otherwise: Joi.string().allow(null).max(500),
-	}),
-	tags: Joi.array().items(Joi.string().max(32)).max(12).required(),
-	color: Joi.array().items(Joi.number().integer()).max(3).required(),
-	draft: Joi.boolean().required(),
-}).required();
-
-const EditVarsSchema = Joi.object({
-	vars: Joi.array()
-		.items(
-			Joi.object({
-				name: Joi.string().allow(null).max(12),
-				expect: Joi.string()
-					.valid(...allowedVarsExpect)
-					.required(),
-				value: Joi.string().allow(null).max(32),
-			}),
-		)
-		.required(),
-}).required();
-
-const ChoiceSchema = Joi.object({
-	choiceId: Joi.number().integer().required(),
-	mathOperations: Joi.array().items(
-		Joi.object({
-			variable: Joi.string(),
-			value: Joi.string(),
-			symbol: Joi.string(),
-			_id: Joi.string(),
-		}),
-	),
-	logicOperations: Joi.array().items(
-		Joi.object({
-			variable: Joi.string(),
-			value: Joi.string(),
-			symbol: Joi.string(),
-			_id: Joi.string(),
-		}),
-	),
-	frameId: Joi.number().integer().allow(null),
-	text: Joi.string().allow(null).max(100),
-});
-
-const FrameSchema = Joi.object({
-	frameId: Joi.number().integer().required(),
-	imageId: Joi.number().integer().allow(null),
-	title: Joi.string().max(100).allow(null),
-	text: Joi.string().max(1500).allow(null),
-	x: Joi.number().required(),
-	y: Joi.number().required(),
-	hidden: Joi.boolean().required(),
-	choices: Joi.array().items(ChoiceSchema).max(10).required(),
-});
-
-const EditAreaSchema = Joi.object({
-	frames: Joi.array().items(FrameSchema).required(),
-	offset: Joi.object({
-		x: Joi.number().required(),
-		y: Joi.number().required(),
-	}).required(),
-	zoom: Joi.number().required(),
-}).required();
-
 async function editHandler(
 	request: FastifyRequest<{
 		Params: {
@@ -216,17 +147,17 @@ async function editHandler(
 		const { frames, offset, zoom } = request.body;
 
 		for (const frame of story.frames) {
-			if (frame.imageId) {
+			if (frame.imageUrl) {
 				const newFrame = frames.find(
 					({ frameId }) => frameId === frame.frameId,
 				);
 
 				if (!newFrame) {
 					await deleteImagesModel.create({
-						imageId: frame.imageId,
+						imageUrl: frame.imageUrl,
 					});
 				} else {
-					newFrame.imageId = frame.imageId;
+					newFrame.imageUrl = frame.imageUrl;
 				}
 			}
 		}
@@ -266,19 +197,19 @@ async function deleteHandler(
 	if (story) {
 		const promises = [];
 
-		if (story.imageId) {
+		if (story.imageUrl) {
 			promises.push(
 				deleteImagesModel.create({
-					imageId: story.imageId,
+					imageUrl: story.imageUrl,
 				}),
 			);
 		}
 
 		for (const frame of story.frames) {
-			if (frame.imageId) {
+			if (frame.imageUrl) {
 				promises.push(
 					deleteImagesModel.create({
-						imageId: frame.imageId,
+						imageUrl: frame.imageUrl,
 					}),
 				);
 			}

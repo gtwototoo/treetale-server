@@ -1,18 +1,12 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import Joi from 'joi';
+import { AUTH_LINKS_CODE_LENGTH, COOKIE_OPTIONS } from '../constants.js';
+import { authLinksModel, usersModel } from '../models/index.js';
+import { SignInSchema, SignUpSchema } from '../schemas/user.js';
+
 import ms from 'ms';
 import { nanoid } from 'nanoid';
 import { randomUUID } from 'node:crypto';
-
-import { AUTH_LINKS_CODE_LENGTH, COOKIE_OPTIONS } from '../constants.js';
 import { useUser } from '../hooks.js';
-import { authLinksModel, usersModel } from '../models/index.js';
-
-const SignInSchema = Joi.object({
-	value: Joi.alternatives()
-		.try(Joi.string().email(), Joi.string().min(6).max(32))
-		.required(),
-}).required();
 
 async function signInHandler(
 	request: FastifyRequest<{
@@ -122,11 +116,6 @@ async function signInHandler(
 		// : 'На вашу почту отправлено письмо для завершения регистрации',
 	});
 }
-
-const SignUpSchema = Joi.object({
-	name: Joi.string().min(6).max(32).required(),
-	code: Joi.string().length(AUTH_LINKS_CODE_LENGTH).required(),
-}).required();
 
 async function signUpHandler(
 	request: FastifyRequest<{

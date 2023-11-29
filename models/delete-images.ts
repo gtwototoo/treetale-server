@@ -2,14 +2,14 @@ import mongoose from 'mongoose';
 
 export interface IDeleteImages {
 	_id: string;
-	imageId: string;
+	imageUrl: string;
 	created: number;
 }
 
 export const deleteImagesModel = mongoose.model<IDeleteImages>(
 	'delete-images',
 	new mongoose.Schema<IDeleteImages>({
-		imageId: {
+		imageUrl: {
 			type: String,
 			required: true,
 		},
@@ -17,5 +17,5 @@ export const deleteImagesModel = mongoose.model<IDeleteImages>(
 			type: Number,
 			default: Date.now,
 		},
-	})
+	}),
 );

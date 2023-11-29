@@ -1,14 +1,8 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import Joi from 'joi';
 
 import { useUser } from '../hooks.js';
 import { usersModel } from '../models/index.js';
-
-const UpdateSchema = Joi.object({
-	name: Joi.string().min(6).max(32).required(),
-	description: Joi.string().allow('').max(255),
-	color: Joi.array().items(Joi.number().integer()).max(3).required(),
-}).required();
+import { UpdateSchema } from '../schemas/user.js';
 
 async function updateHandler(
 	request: FastifyRequest<{

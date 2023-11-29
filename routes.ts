@@ -3,7 +3,6 @@ import type {
 	FastifyInstance,
 	FastifyServerOptions,
 } from 'fastify';
-
 import {
 	auth,
 	images,
@@ -38,8 +37,8 @@ export function routes(
 
 	/* images */
 
-	fastify.post('/images', images.uploadHandler);
-	fastify.delete('/images', images.deleteHandler);
+	fastify.post('/images', images.uploadImageHandler);
+	fastify.delete('/images', images.deleteImageHandler);
 
 	/* images */
 

@@ -1,5 +1,4 @@
 import mongoose from 'mongoose';
-
 import { server } from './_server.js';
 import { isDevelopment } from './helpers.js';
 
@@ -24,8 +23,6 @@ async function main() {
 	});
 
 	console.info(`server started on port ${port}`);
-
-	await import('./cron.js');
 }
 
 main();
