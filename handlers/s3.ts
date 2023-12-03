@@ -95,12 +95,13 @@ async function uploadImageHandler(
 
 	const { folder, storyId, frameId } = request.query;
 
-	const fileName =
-		folder === 'avatars'
-			? user.userId
-			: folder === 'stories'
-			  ? storyId
-			  : `${storyId}:${frameId}`;
+	const fileNames: Record<TFolderName, string> = {
+		avatars: `${user.userId}`,
+		stories: `${storyId}`,
+		frames: `${storyId}:${frameId}`,
+	};
+
+	const fileName = fileNames[folder];
 
 	const imageUrl = await uploadPhoto(
 		buffer,

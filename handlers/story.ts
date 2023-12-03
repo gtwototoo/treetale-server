@@ -1,5 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
+import type { ObjectSchema } from 'joi';
 import { STORIES_MAX_DRAFTS } from '../constants.js';
 import { useStory, useUser } from '../hooks.js';
 import {
@@ -96,17 +97,16 @@ async function editHandler(
 ) {
 	const { sections } = request.query;
 
-	const schema =
-		sections === 'information'
-			? EditInformationSchema
-			: sections === 'vars'
-			  ? EditVarsSchema
-			  : sections === 'area'
-			    ? EditAreaSchema
-			    : null;
+	const schemas: Record<IEditSections, ObjectSchema> = {
+		information: EditInformationSchema,
+		vars: EditVarsSchema,
+		area: EditAreaSchema,
+	};
+
+	const schema = schemas[sections];
 
 	if (!schema) {
-		throw new Error('schema not implemented');
+		throw new Error('Schema not implemented');
 	}
 
 	const { error } = schema.validate(request.body);
