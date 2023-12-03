@@ -9,7 +9,7 @@
 	},
 	"scripts": {
 		"dev": "cross-env NODE_ENV=development nodemon",
-		"build": "npm run lint && tsc",
+		"build": "pnpm lint && del-cli ./build/ && tsc",
 		"start": "cross-env NODE_ENV=production node .",
 		"ts-coverage": "typescript-coverage-report",
 		"lint": "prettier -c . && eslint ./**/*.ts",
