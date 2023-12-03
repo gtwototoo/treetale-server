@@ -1,6 +1,6 @@
 {
 	"compilerOptions": {
-		"module": "ESNext",
+		"module": "NodeNext",
 		"outDir": "build",
 		"lib": ["ESNext"],
 		"allowJs": true,
@@ -10,11 +10,13 @@
 		"esModuleInterop": true,
 		"forceConsistentCasingInFileNames": true,
 		"isolatedModules": false,
-		"moduleResolution": "nodenext",
+		"moduleResolution": "NodeNext",
 		"noEmit": false,
 		"skipLibCheck": true,
 		"resolveJsonModule": true,
-		"incremental": true
+		"incremental": true,
+		"verbatimModuleSyntax": true,
+		"typeRoots": ["./node_modules/@types", "./types"]
 	},
 	"exclude": ["build"],
 	"include": ["./**/*.ts", "./typings.d.ts"]

@@ -99,8 +99,8 @@ async function uploadImageHandler(
 		folder === 'avatars'
 			? user.userId
 			: folder === 'stories'
-			? storyId
-			: `${storyId}:${frameId}`;
+			  ? storyId
+			  : `${storyId}:${frameId}`;
 
 	const imageUrl = await uploadPhoto(
 		buffer,

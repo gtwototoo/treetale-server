@@ -100,10 +100,10 @@ async function editHandler(
 		sections === 'information'
 			? EditInformationSchema
 			: sections === 'vars'
-			? EditVarsSchema
-			: sections === 'area'
-			? EditAreaSchema
-			: null;
+			  ? EditVarsSchema
+			  : sections === 'area'
+			    ? EditAreaSchema
+			    : null;
 
 	if (!schema) {
 		throw new Error('schema not implemented');
