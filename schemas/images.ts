@@ -11,7 +11,6 @@ export const UploadSchema = Joi.object({
 }).required();
 
 export const DeleteSchema = Joi.object({
-	id: Joi.string().uuid().required(),
 	folder: Joi.string()
 		.valid(...allowedFolders)
 		.required(),

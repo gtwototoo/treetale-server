@@ -1,10 +1,6 @@
-import {
-	DeleteObjectCommand,
-	PutObjectCommand,
-	S3Client,
-} from '@aws-sdk/client-s3';
+import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { deleteImagesModel, storiesModel } from '../models/index.js';
+import { storiesModel } from '../models/index.js';
 import {
 	DeleteSchema,
 	UploadSchema,
@@ -27,18 +23,18 @@ const S3 = new S3Client({
 	},
 });
 
-async function deletePhoto(folderName: TFolderName, fileName: string) {
-	if (!folderName || !fileName) return;
+// async function deletePhoto(folderName: TFolderName, fileName: string) {
+// 	if (!folderName || !fileName) return;
 
-	const key = `${folderName}/${fileName}.jpg`;
+// 	const key = `${folderName}/${fileName}.jpg`;
 
-	const deleteCommand = new DeleteObjectCommand({
-		Bucket: process.env.CLOUDFLARE_BUCKET_NAME!,
-		Key: key,
-	});
+// 	const deleteCommand = new DeleteObjectCommand({
+// 		Bucket: process.env.CLOUDFLARE_BUCKET_NAME!,
+// 		Key: key,
+// 	});
 
-	await S3.send(deleteCommand);
-}
+// 	await S3.send(deleteCommand);
+// }
 
 async function uploadPhoto(
 	photoBuffer: Buffer,
@@ -165,7 +161,6 @@ async function uploadImageHandler(
 async function deleteImageHandler(
 	request: FastifyRequest<{
 		Body: {
-			id: string;
 			folder: TFolderName;
 		} & IQueryStory;
 	}>,
@@ -179,11 +174,11 @@ async function deleteImageHandler(
 
 	if (error) return throwError(reply, 400, error.message);
 
-	const { id, folder, storyId, frameId } = request.body;
+	const { folder, storyId, frameId } = request.body;
 
-	await deleteImagesModel.create({
-		imageUrl: id,
-	});
+	// await deleteImagesModel.create({
+	// 	imageUrl: id,
+	// });
 
 	if (folder === 'avatars') {
 		user.imageUrl = null;
