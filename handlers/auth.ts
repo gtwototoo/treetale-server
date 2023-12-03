@@ -1,11 +1,12 @@
-import type { FastifyReply, FastifyRequest } from 'fastify';
 import { AUTH_LINKS_CODE_LENGTH, COOKIE_OPTIONS } from '../constants.js';
-import { authLinksModel, usersModel } from '../models/index.js';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import { SignInSchema, SignUpSchema } from '../schemas/user.js';
+import { authLinksModel, usersModel } from '../models/index.js';
 
 import ms from 'ms';
 import { nanoid } from 'nanoid';
 import { randomUUID } from 'node:crypto';
+import { throwError } from '../utils/error.js';
 import { useUser } from '../hooks.js';
 
 async function signInHandler(
@@ -17,22 +18,13 @@ async function signInHandler(
 	reply: FastifyReply,
 ) {
 	if (await useUser(request)) {
-		reply.code(401).send({
-			error: true,
-		});
-
-		return;
+		return throwError(reply, 401);
 	}
 
 	const { error } = SignInSchema.validate(request.body);
 
 	if (error) {
-		reply.code(400).send({
-			error: true,
-			message: error.message,
-		});
-
-		return;
+		return throwError(reply, 400, error.message);
 	}
 
 	const { value } = request.body;
@@ -49,12 +41,7 @@ async function signInHandler(
 	});
 
 	if (!user && !value.includes('@')) {
-		reply.code(404).send({
-			error: true,
-			message: 'Пользователь не найден',
-		});
-
-		return;
+		return throwError(reply, 404, 'Пользователь не найден');
 	}
 
 	const email = user ? user.email : value;
@@ -67,12 +54,7 @@ async function signInHandler(
 	});
 
 	if (authLink) {
-		reply.code(202).send({
-			error: true,
-			message: 'Попробуйте немного позже',
-		});
-
-		return;
+		return throwError(reply, 202, 'Попробуйте немного позже');
 	}
 
 	const code = nanoid(AUTH_LINKS_CODE_LENGTH);
@@ -127,22 +109,13 @@ async function signUpHandler(
 	reply: FastifyReply,
 ) {
 	if (await useUser(request)) {
-		reply.code(401).send({
-			error: true,
-		});
-
-		return;
+		return throwError(reply, 401);
 	}
 
 	const { error } = SignUpSchema.validate(request.body);
 
 	if (error) {
-		reply.code(400).send({
-			error: true,
-			message: error.message,
-		});
-
-		return;
+		return throwError(reply, 400, error.message);
 	}
 
 	const { name, code } = request.body;
@@ -152,12 +125,7 @@ async function signUpHandler(
 	});
 
 	if (!authLink) {
-		reply.code(404).send({
-			error: true,
-			message: 'Код авторизации не найден',
-		});
-
-		return;
+		return throwError(reply, 404, 'Код авторизации не найден');
 	}
 
 	const user = await usersModel.findOne({
@@ -165,12 +133,11 @@ async function signUpHandler(
 	});
 
 	if (user) {
-		reply.code(409).send({
-			error: true,
-			message: 'Никнейм уже используется другим пользователем',
-		});
-
-		return;
+		return throwError(
+			reply,
+			409,
+			'Никнейм уже используется другим пользователем',
+		);
 	}
 
 	const { email } = authLink;
@@ -198,11 +165,7 @@ async function signOutHandler(request: FastifyRequest, reply: FastifyReply) {
 	const user = await useUser(request);
 
 	if (!user) {
-		reply.code(401).send({
-			error: true,
-		});
-
-		return;
+		return throwError(reply, 401);
 	}
 
 	user.sessionId = null;

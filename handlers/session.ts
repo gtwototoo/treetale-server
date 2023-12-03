@@ -1,9 +1,10 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { authLinksModel, usersModel } from '../models/index.js';
 
-import { randomUUID } from 'node:crypto';
-import { useUser } from '../hooks.js';
 import { ReuseSessionSchema } from '../schemas/user.js';
+import { randomUUID } from 'node:crypto';
+import { throwError } from '../utils/error.js';
+import { useUser } from '../hooks.js';
 
 async function getSessionHandler(request: FastifyRequest, reply: FastifyReply) {
 	const user = await useUser(request);
@@ -23,22 +24,13 @@ async function useSessionHandler(
 	reply: FastifyReply,
 ) {
 	if (await useUser(request)) {
-		reply.code(401).send({
-			error: true,
-		});
-
-		return;
+		return throwError(reply, 401);
 	}
 
 	const { error } = ReuseSessionSchema.validate(request.body);
 
 	if (error) {
-		reply.code(400).send({
-			error: true,
-			message: error.message,
-		});
-
-		return;
+		return throwError(reply, 400, error.message);
 	}
 
 	const { code } = request.body;
@@ -48,12 +40,7 @@ async function useSessionHandler(
 	});
 
 	if (!authLink) {
-		reply.code(404).send({
-			error: true,
-			message: 'Код авторизации не найден',
-		});
-
-		return;
+		return throwError(reply, 404, 'Код авторизации не найден');
 	}
 
 	const { email } = authLink;

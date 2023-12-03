@@ -1,8 +1,9 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
+import { UpdateSchema } from '../schemas/user.js';
+import { throwError } from '../utils/error.js';
 import { useUser } from '../hooks.js';
 import { usersModel } from '../models/index.js';
-import { UpdateSchema } from '../schemas/user.js';
 
 async function updateHandler(
 	request: FastifyRequest<{
@@ -17,22 +18,13 @@ async function updateHandler(
 	const user = await useUser(request);
 
 	if (!user) {
-		reply.code(401).send({
-			error: true,
-		});
-
-		return;
+		return throwError(reply, 401);
 	}
 
 	const { error } = UpdateSchema.validate(request.body);
 
 	if (error) {
-		reply.code(400).send({
-			error: true,
-			message: error.message,
-		});
-
-		return;
+		return throwError(reply, 400, error.message);
 	}
 
 	const { name, description, color } = request.body;
@@ -48,12 +40,11 @@ async function updateHandler(
 		});
 
 		if (user2) {
-			reply.code(409).send({
-				error: true,
-				message: 'Никнейм уже используется другим пользователем',
-			});
-
-			return;
+			return throwError(
+				reply,
+				409,
+				'Никнейм уже используется другим пользователем',
+			);
 		}
 
 		user.name = name;

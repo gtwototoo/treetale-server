@@ -15,16 +15,13 @@ import {
 	EditInformationSchema,
 	EditVarsSchema,
 } from '../schemas/story.js';
+import { throwError } from '../utils/error.js';
 
 async function createHandler(request: FastifyRequest, reply: FastifyReply) {
 	const user = await useUser(request);
 
 	if (!user) {
-		reply.code(401).send({
-			error: true,
-		});
-
-		return;
+		return throwError(reply, 401);
 	}
 
 	const { userId } = user;
@@ -35,12 +32,7 @@ async function createHandler(request: FastifyRequest, reply: FastifyReply) {
 	});
 
 	if (storiesLength >= STORIES_MAX_DRAFTS) {
-		reply.code(403).send({
-			error: true,
-			message: 'Превышено количество черновиков',
-		});
-
-		return;
+		return throwError(reply, 403, 'Превышено количество черновиков');
 	}
 
 	const storyId = (await storiesModel.countDocuments()) + 1;
@@ -112,23 +104,13 @@ async function editHandler(
 	const { error } = schema.validate(request.body);
 
 	if (error) {
-		reply.code(400).send({
-			error: true,
-			message: error.message,
-		});
-
-		return;
+		return throwError(reply, 400, error.message);
 	}
 
 	const story = await useStory(request);
 
 	if (!story) {
-		reply.code(404).send({
-			error: true,
-			message: 'История не найдена',
-		});
-
-		return;
+		return throwError(reply, 404, 'История не найдена');
 	}
 
 	if (sections === 'information') {
@@ -185,11 +167,7 @@ async function deleteHandler(
 	const user = await useUser(request);
 
 	if (!user) {
-		reply.code(401).send({
-			error: true,
-		});
-
-		return;
+		return throwError(reply, 401);
 	}
 
 	const story = await useStory(request);
@@ -236,22 +214,13 @@ async function likeHandler(
 	const user = await useUser(request);
 
 	if (!user) {
-		reply.code(401).send({
-			error: true,
-		});
-
-		return;
+		return throwError(reply, 401);
 	}
 
 	const story = await useStory(request);
 
 	if (!story) {
-		reply.code(404).send({
-			error: true,
-			message: 'История не найдена',
-		});
-
-		return;
+		return throwError(reply, 404, 'История не найдена');
 	}
 
 	const { userId } = user;

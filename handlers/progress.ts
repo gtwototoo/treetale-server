@@ -1,8 +1,9 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
-import { useUser } from '../hooks.js';
 import { ProgressModel } from '../models/progresses.js';
 import { ProgressSchema } from '../schemas/progress.js';
+import { throwError } from '../utils/error.js';
+import { useUser } from '../hooks.js';
 
 type TRequest = FastifyRequest<{
 	Params: {
@@ -17,22 +18,13 @@ async function updateOrCreateHandler(request: TRequest, reply: FastifyReply) {
 	const user = await useUser(request);
 
 	if (!user) {
-		reply.code(401).send({
-			error: true,
-		});
-
-		return;
+		return throwError(reply, 401);
 	}
 
 	const { error } = ProgressSchema.validate(request.body);
 
 	if (error) {
-		reply.code(400).send({
-			error: true,
-			message: error.message,
-		});
-
-		return;
+		return throwError(reply, 400, error.message);
 	}
 
 	const { choiceId } = request.body;
