@@ -1,15 +1,15 @@
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
-import type { FastifyReply, FastifyRequest } from 'fastify';
-import { storiesModel } from '../models/index.js';
 import {
 	DeleteSchema,
 	UploadSchema,
 	allowedFolders,
 } from '../schemas/images.js';
+import type { FastifyReply, FastifyRequest } from 'fastify';
+import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 
 import FormData from 'form-data';
-import { useUser } from '../hooks.js';
+import { storiesModel } from '../models/index.js';
 import { throwError } from '../utils/error.js';
+import { useUser } from '../hooks.js';
 import { validateSA } from './_images-validation.js';
 
 export type TFolderName = (typeof allowedFolders)[number];

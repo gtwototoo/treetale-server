@@ -1,6 +1,6 @@
-import type { FastifyRequest } from 'fastify';
-
 import { storiesModel, usersModel } from './models/index.js';
+
+import type { FastifyRequest } from 'fastify';
 
 export async function useUser(request: FastifyRequest) {
 	const { sessionId } = request.cookies;
@@ -31,7 +31,7 @@ export async function useStory(
 		Params: {
 			id: string;
 		};
-	}>
+	}>,
 ) {
 	const story = await storiesModel.findOne({
 		storyId: request.params.id,

@@ -1,7 +1,6 @@
 import type { CookieSerializeOptions } from '@fastify/cookie';
-import ms from 'ms';
-
 import { isProduction } from './helpers.js';
+import ms from 'ms';
 
 export const UPLOAD_MAX_FILE_SIZE = 20971520; // 20mb
 
@@ -9,7 +8,6 @@ export const COOKIE_OPTIONS: CookieSerializeOptions = {
 	httpOnly: true,
 	maxAge: ms('365d'),
 	path: '/',
-	priority: 'high',
 	sameSite: 'lax',
 	secure: 'auto',
 	signed: true,

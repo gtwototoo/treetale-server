@@ -28,5 +28,5 @@ export const authLinksModel = mongoose.model<IAuthLinks>(
 			type: Number,
 			default: Date.now,
 		},
-	})
+	}),
 );

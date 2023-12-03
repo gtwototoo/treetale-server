@@ -104,7 +104,7 @@ export class UnisenderGo {
 					'X-API-KEY': this.key,
 				},
 				responseType: 'json',
-			}
+			},
 		);
 	}
 
@@ -113,7 +113,7 @@ export class UnisenderGo {
 			'email/send.json',
 			{
 				json,
-			}
+			},
 		);
 
 		if (body.status === 'error') {
@@ -126,7 +126,7 @@ export class UnisenderGo {
 			throw new Error(
 				`UnisenderGoError/sendEmail: ${body.code}, ${recipient.email}, ${
 					body.failed_emails[recipient.email]
-				}`
+				}`,
 			);
 		}
 
@@ -135,5 +135,5 @@ export class UnisenderGo {
 }
 
 export const unisenderGo = new UnisenderGo(
-	`${process.env.UNISENDER_GO_API_KEY}`
+	`${process.env.UNISENDER_GO_API_KEY}`,
 );

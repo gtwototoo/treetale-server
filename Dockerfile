@@ -1,26 +1,27 @@
-FROM node:16-alpine AS deps
-RUN apk add --no-cache libc6-compat
+FROM node:18.17-alpine AS deps
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci
+RUN npm install --global pnpm
+COPY package.json ./
+COPY pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
 
-FROM node:16-alpine AS builder
+FROM node:18.17-alpine AS builder
 WORKDIR /app
+RUN npm install --global pnpm
 COPY --from=deps /app/node_modules ./node_modules
-COPY . .
-RUN npm run build
+COPY . ./
+RUN pnpm build
 
-FROM node:16-alpine AS runner
+FROM node:18.17-alpine AS runner
 WORKDIR /app
+RUN npm install --global pnpm
 ENV NODE_ENV production
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nodets
 COPY --from=builder --chown=nodets:nodejs /app/build ./build
-COPY --from=builder /app/certificates ./certificates
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/.env ./
 COPY --from=builder /app/.env.production ./
-COPY package.json ./
+COPY --from=builder /app/package.json ./
 USER nodets
-EXPOSE 2053
-CMD ["npm", "start"]
+CMD pnpm start
