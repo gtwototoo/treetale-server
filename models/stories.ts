@@ -1,4 +1,6 @@
 import mongoose, { type Document } from 'mongoose';
+import { DEFAULT_COLOR } from '../constants.js';
+import type { TRGB } from '../utils/contrast.js';
 
 export interface IStoryOffset {
 	x: number;
@@ -44,8 +46,9 @@ export interface IStories {
 	title: string | null;
 	description: string | null;
 	tags: Array<string>;
-	color: Array<number>;
+	color: TRGB;
 	draft: boolean;
+	darkTheme: boolean;
 
 	/* draft */
 
@@ -91,23 +94,31 @@ export const storiesModel = mongoose.model<IStories>(
 			type: String,
 			default: null,
 		},
-		tags: [
-			{
-				_id: false,
-				type: String,
-				required: true,
-			},
-		],
-		color: [
-			{
-				_id: false,
-				type: Number,
-				required: true,
-			},
-		],
+		tags: {
+			type: [
+				{
+					_id: false,
+					type: String,
+					required: true,
+				},
+			],
+		},
+		color: {
+			type: [
+				{
+					_id: false,
+					type: Number,
+					required: true,
+				},
+			],
+			default: DEFAULT_COLOR,
+		},
 		draft: {
 			type: Boolean,
 			default: true,
+		},
+		darkTheme: {
+			type: Boolean,
 		},
 
 		/* draft */
@@ -175,6 +186,7 @@ export const storiesModel = mongoose.model<IStories>(
 						},
 						logicOperations: [
 							{
+								_id: false,
 								variable: {
 									type: String,
 									default: null,
@@ -191,6 +203,7 @@ export const storiesModel = mongoose.model<IStories>(
 						],
 						mathOperations: [
 							{
+								_id: false,
 								variable: {
 									type: String,
 									default: null,

@@ -1,3 +1,5 @@
+import { DEFAULT_COLOR } from '../constants.js';
+import type { TRGB } from '../utils/contrast.js';
 import mongoose from 'mongoose';
 
 export interface IUsers {
@@ -7,7 +9,7 @@ export interface IUsers {
 	imageUrl: string | null;
 	email: string;
 	name: string;
-	color: Array<number>;
+	color: TRGB;
 	description: string | null;
 	created: number;
 }
@@ -39,13 +41,16 @@ export const usersModel = mongoose.model<IUsers>(
 			type: String,
 			default: null,
 		},
-		color: [
-			{
-				_id: false,
-				type: Number,
-				required: true,
-			},
-		],
+		color: {
+			type: [
+				{
+					_id: false,
+					type: Number,
+					required: true,
+				},
+			],
+			default: DEFAULT_COLOR,
+		},
 		created: {
 			type: Number,
 			default: Date.now,

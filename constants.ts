@@ -1,8 +1,11 @@
 import type { CookieSerializeOptions } from '@fastify/cookie';
+import type { TRGB } from './utils/contrast.js';
 import { isProduction } from './helpers.js';
 import ms from 'ms';
 
 export const UPLOAD_MAX_FILE_SIZE = 20971520; // 20mb
+
+export const DEFAULT_COLOR: TRGB = [254, 215, 170];
 
 export const COOKIE_OPTIONS: CookieSerializeOptions = {
 	httpOnly: true,

@@ -1,5 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
+import type { TRGB } from '../utils/contrast.js';
 import { UpdateSchema } from '../schemas/user.js';
 import { throwError } from '../utils/error.js';
 import { useUser } from '../hooks.js';
@@ -10,7 +11,7 @@ async function updateHandler(
 		Body: {
 			name: string;
 			description: string | null;
-			color: Array<number>;
+			color: TRGB;
 		};
 	}>,
 	reply: FastifyReply,

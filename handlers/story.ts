@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
 import type { ObjectSchema } from 'joi';
-import { STORIES_MAX_DRAFTS } from '../constants.js';
+import { DEFAULT_COLOR, STORIES_MAX_DRAFTS } from '../constants.js';
 import { useStory, useUser } from '../hooks.js';
 import {
 	deleteImagesModel,
@@ -15,6 +15,7 @@ import {
 	EditInformationSchema,
 	EditVarsSchema,
 } from '../schemas/story.js';
+import { contrastText, type TRGB } from '../utils/contrast.js';
 import { throwError } from '../utils/error.js';
 
 async function createHandler(request: FastifyRequest, reply: FastifyReply) {
@@ -61,7 +62,7 @@ interface IEditInformation {
 	title: string | null;
 	description: string | null;
 	tags: Array<string>;
-	color: Array<number>;
+	color: TRGB;
 	draft: boolean;
 }
 
@@ -119,8 +120,13 @@ async function editHandler(
 		story.title = title;
 		story.description = description;
 		story.tags = tags;
-		story.color = color;
+		story.color = color.length
+			? color
+			: story.color.length
+			? story.color
+			: DEFAULT_COLOR;
 		story.draft = draft;
+		story.darkTheme = Boolean(contrastText(story.color));
 	} else if (sections === 'vars') {
 		const { vars } = request.body;
 
