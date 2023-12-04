@@ -1,6 +1,5 @@
 .git
 build
-coverage-ts
 node_modules
 .dockerignore
 Dockerfile
