@@ -12,7 +12,8 @@
 		"build": "pnpm lint && del-cli ./build/ && tsc",
 		"start": "cross-env NODE_ENV=production node .",
 		"lint": "prettier -c . && eslint ./**/*.ts",
-		"fmt": "prettier -w ."
+		"fmt": "prettier -w .",
+		"docker::build": "docker build --no-cache --tag treetale-server ."
 	},
 	"dependencies": {
 		"@aws-sdk/client-s3": "^3.465.0",

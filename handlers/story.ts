@@ -123,8 +123,8 @@ async function editHandler(
 		story.color = color.length
 			? color
 			: story.color.length
-			? story.color
-			: DEFAULT_COLOR;
+			  ? story.color
+			  : DEFAULT_COLOR;
 		story.draft = draft;
 		story.darkTheme = Boolean(contrastText(story.color));
 	} else if (sections === 'vars') {
