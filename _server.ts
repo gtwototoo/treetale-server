@@ -2,10 +2,9 @@ import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import multipart from '@fastify/multipart';
 import fastify from 'fastify';
-
 import { UPLOAD_MAX_FILE_SIZE } from './constants.js';
-import { isDevelopment } from './helpers.js';
 import { routes } from './routes.js';
+import { isDevelopment } from './utils/index.js';
 
 export const server = fastify({
 	trustProxy: !isDevelopment,

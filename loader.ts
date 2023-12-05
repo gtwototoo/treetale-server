@@ -1,6 +1,5 @@
 import nextEnv from '@next/env';
-
-import { isDevelopment } from './helpers.js';
+import { isDevelopment } from './utils/index.js';
 
 process.on('uncaughtException', (err) => {
 	console.error(err);

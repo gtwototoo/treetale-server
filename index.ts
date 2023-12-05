@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { server } from './_server.js';
-import { isDevelopment } from './helpers.js';
+import { isDevelopment } from './utils/index.js';
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
