@@ -4,7 +4,7 @@ import { AUTH_LINKS_CODE_LENGTH } from '../constants.js';
 export const UpdateSchema = Joi.object({
 	name: Joi.string().min(6).max(32).required(),
 	imageUrl: Joi.string().allow(null).allow(''),
-	description: Joi.string().allow('').max(255),
+	description: Joi.string().allow('').allow(null).max(255),
 	color: Joi.array().items(Joi.number().integer()).max(3).required(),
 }).required();
 

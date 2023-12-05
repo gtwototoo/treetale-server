@@ -55,7 +55,7 @@ async function signInHandler(
 	});
 
 	if (authLink) {
-		return throwError(reply, 202, 'Попробуйте немного позже');
+		return throwError(reply, 402, 'Можно отправлять раз в 10 минут');
 	}
 
 	const code = nanoid(AUTH_LINKS_CODE_LENGTH);
