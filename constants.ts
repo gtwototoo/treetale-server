@@ -25,3 +25,10 @@ if (isProduction) {
 export const AUTH_LINKS_CODE_LENGTH = 64;
 
 export const STORIES_MAX_DRAFTS = 10;
+
+export const STORY_WITHOUT_WORKSPACE = {
+	_id: 0,
+	zoom: 0,
+	offset: 0,
+	frames: 0,
+};

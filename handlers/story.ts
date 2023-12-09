@@ -1,7 +1,11 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
 import type { ObjectSchema } from 'joi';
-import { DEFAULT_COLOR, STORIES_MAX_DRAFTS } from '../constants.js';
+import {
+	DEFAULT_COLOR,
+	STORIES_MAX_DRAFTS,
+	STORY_WITHOUT_WORKSPACE,
+} from '../constants.js';
 import { useStory, useUser } from '../hooks.js';
 import {
 	deleteImagesModel,
@@ -17,6 +21,7 @@ import {
 } from '../schemas/story.js';
 import { contrastText, type TRGB } from '../utils/contrast.js';
 import { throwError } from '../utils/error.js';
+import { loadUsers } from '../utils/load-users.js';
 
 async function createHandler(request: FastifyRequest, reply: FastifyReply) {
 	const user = await useUser(request);
@@ -247,9 +252,39 @@ async function likeHandler(
 	});
 }
 
+async function searchHandler(
+	request: FastifyRequest<{
+		Querystring: {
+			row: string;
+		};
+	}>,
+	reply: FastifyReply,
+) {
+	const { row } = request.query;
+
+	const stories = await storiesModel
+		.find({
+			title: { $regex: row, $options: 'i' },
+			draft: false,
+		})
+		.select(STORY_WITHOUT_WORKSPACE)
+		.lean();
+
+	if (!stories) {
+		return throwError(reply, 404, 'Запрашиваемые истории не найдены');
+	}
+
+	reply.send({
+		error: false,
+		stories,
+		authors: await loadUsers(stories),
+	});
+}
+
 export const story = {
 	createHandler,
 	editHandler,
 	deleteHandler,
 	likeHandler,
+	searchHandler,
 };

@@ -38,7 +38,7 @@ export interface IStoryVars {
 	value: string | null;
 }
 
-export interface IStories {
+export interface IStorySchema {
 	_id: string;
 	storyId: number;
 	userId: number;
@@ -64,16 +64,16 @@ export interface IStories {
 }
 
 export type IDocumentStories =
-	| (Document<unknown, unknown, IStories> &
-			IStories &
+	| (Document<unknown, unknown, IStorySchema> &
+			IStorySchema &
 			Required<{
 				_id: string;
 			}>)
 	| null;
 
-export const storiesModel = mongoose.model<IStories>(
+export const storiesModel = mongoose.model<IStorySchema>(
 	'stories',
-	new mongoose.Schema<IStories>({
+	new mongoose.Schema<IStorySchema>({
 		storyId: {
 			type: Number,
 			required: true,
