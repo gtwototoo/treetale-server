@@ -1,8 +1,8 @@
+import mongoose from 'mongoose';
 import { DEFAULT_COLOR } from '../constants.js';
 import type { TRGB } from '../utils/contrast.js';
-import mongoose from 'mongoose';
 
-export interface IUsers {
+export interface IUser {
 	_id: string;
 	userId: number;
 	sessionId: string | null;
@@ -14,9 +14,9 @@ export interface IUsers {
 	created: number;
 }
 
-export const usersModel = mongoose.model<IUsers>(
+export const usersModel = mongoose.model<IUser>(
 	'users',
-	new mongoose.Schema<IUsers>({
+	new mongoose.Schema<IUser>({
 		userId: {
 			type: Number,
 			required: true,

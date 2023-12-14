@@ -1,11 +1,11 @@
 import type { IStorySchema } from '../models/stories.js';
-import { usersModel } from '../models/users.js';
+import { usersModel, type IUser } from '../models/users.js';
 
 export const loadUsers = async (stories: Array<IStorySchema>) => {
 	return await Promise.all(
 		[...new Set(stories.map(({ userId }) => userId))].map(
 			async (userId: number) => {
-				const author = await usersModel
+				const author: IUser | null = await usersModel
 					.findOne({
 						userId: +userId,
 					})
