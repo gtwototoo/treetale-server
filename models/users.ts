@@ -12,6 +12,7 @@ export interface IUser {
 	color: TRGB;
 	description: string | null;
 	created: number;
+	subscriptions: Array<number>;
 }
 
 export const usersModel = mongoose.model<IUser>(
@@ -50,6 +51,16 @@ export const usersModel = mongoose.model<IUser>(
 				},
 			],
 			default: DEFAULT_COLOR,
+		},
+		subscriptions: {
+			type: [
+				{
+					_id: false,
+					type: Number,
+					required: true,
+				},
+			],
+			default: [],
 		},
 		created: {
 			type: Number,

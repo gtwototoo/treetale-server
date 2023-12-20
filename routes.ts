@@ -25,6 +25,10 @@ export function routes(
 	// updates
 	fastify.post('/user/update', user.updateHandler);
 
+	// subscribes
+	fastify.post('/user/subscribe', user.subscribeHandler);
+	fastify.post('/user/unsubscribe', user.unsubscribeHandler);
+
 	/* session */
 
 	/* auth */

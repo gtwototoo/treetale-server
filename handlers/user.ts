@@ -1,10 +1,70 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
-import type { TRGB } from '../utils/contrast.js';
-import { UpdateSchema } from '../schemas/user.js';
-import { throwError } from '../utils/error.js';
 import { useUser } from '../hooks.js';
 import { usersModel } from '../models/index.js';
+import { UpdateSchema } from '../schemas/user.js';
+import type { TRGB } from '../utils/contrast.js';
+import { throwError } from '../utils/error.js';
+
+async function subscribeHandler(
+	request: FastifyRequest<{
+		Body: {
+			id: number;
+		};
+	}>,
+	reply: FastifyReply,
+) {
+	const user = await useUser(request);
+
+	if (!user) {
+		return throwError(reply, 401);
+	}
+
+	const { id } = request.body;
+
+	if (user.subscriptions.includes(id)) {
+		return throwError(reply, 400, 'Вы уже подписаны на этого пользователя');
+	}
+
+	user.subscriptions.push(id);
+
+	await user.save();
+
+	reply.send({
+		error: false,
+	});
+}
+
+async function unsubscribeHandler(
+	request: FastifyRequest<{
+		Body: {
+			id: number;
+		};
+	}>,
+	reply: FastifyReply,
+) {
+	const user = await useUser(request);
+
+	if (!user) {
+		return throwError(reply, 401);
+	}
+
+	const { id } = request.body;
+
+	const idKey = user.subscriptions.indexOf(id);
+
+	if (idKey === -1) {
+		return throwError(reply, 400, 'Вы не подписаны на этого пользователя');
+	}
+
+	user.subscriptions.splice(idKey, 1);
+
+	await user.save();
+
+	reply.send({
+		error: false,
+	});
+}
 
 async function updateHandler(
 	request: FastifyRequest<{
@@ -33,14 +93,14 @@ async function updateHandler(
 	let changed = false;
 
 	if (name) {
-		const user2 = await usersModel.findOne({
+		const matchingUser = await usersModel.findOne({
 			_id: {
 				$ne: user._id,
 			},
 			name,
 		});
 
-		if (user2) {
+		if (matchingUser) {
 			return throwError(
 				reply,
 				409,
@@ -76,4 +136,6 @@ async function updateHandler(
 
 export const user = {
 	updateHandler,
+	subscribeHandler,
+	unsubscribeHandler,
 };
