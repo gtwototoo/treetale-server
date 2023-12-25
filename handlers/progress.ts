@@ -37,10 +37,10 @@ async function updateOrCreateHandler(
 		storyId: +request.params.storyId,
 	};
 
-	const progress = await ProgressModel.findOne({
-		readerId: user.userId,
-		storyId: +request.params.storyId,
-	});
+	// const progress = await ProgressModel.findOne({
+	// 	readerId: user.userId,
+	// 	storyId: +request.params.storyId,
+	// });
 
 	// if (!progress) {
 	//
