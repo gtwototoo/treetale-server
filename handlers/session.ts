@@ -1,10 +1,16 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { authLinksModel, usersModel } from '../models/index.js';
 
-import { ReuseSessionSchema } from '../schemas/user.js';
 import { randomUUID } from 'node:crypto';
-import { throwError } from '../utils/error.js';
 import { useUser } from '../hooks.js';
+import { ReuseSessionSchema } from '../schemas/user.js';
+import { throwError } from '../utils/error.js';
+
+interface IUseSession {
+	Body: {
+		code: string;
+	};
+}
 
 async function getSessionHandler(request: FastifyRequest, reply: FastifyReply) {
 	const user = await useUser(request);
@@ -16,11 +22,7 @@ async function getSessionHandler(request: FastifyRequest, reply: FastifyReply) {
 }
 
 async function useSessionHandler(
-	request: FastifyRequest<{
-		Body: {
-			code: string;
-		};
-	}>,
+	request: FastifyRequest<IUseSession>,
 	reply: FastifyReply,
 ) {
 	if (await useUser(request)) {

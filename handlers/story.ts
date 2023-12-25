@@ -1,5 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
+import { detailedDiff } from 'deep-object-diff';
 import type { ObjectSchema } from 'joi';
 import {
 	DEFAULT_COLOR,
@@ -22,6 +23,46 @@ import {
 import { contrastText, type TRGB } from '../utils/contrast.js';
 import { throwError } from '../utils/error.js';
 import { loadUsers } from '../utils/load-users.js';
+
+type IEditSection = 'info' | 'vars' | 'area';
+
+interface IEditInformation {
+	title: string | null;
+	description: string | null;
+	tags: Array<string>;
+	color: TRGB;
+	draft: boolean;
+}
+
+interface IEditVars {
+	vars: Array<IStoryVars>;
+}
+
+interface IEditArea {
+	frames: Array<IStoryFrame>;
+	offset: IStoryOffset;
+	zoom: number;
+}
+
+interface IEdit {
+	Params: {
+		id: string;
+		section: IEditSection;
+	};
+	Body: IEditInformation & IEditVars & IEditArea;
+}
+
+interface IParamId {
+	Params: {
+		id: string;
+	};
+}
+
+interface ISearch {
+	Params: {
+		row: string;
+	};
+}
 
 async function createHandler(request: FastifyRequest, reply: FastifyReply) {
 	const user = await useUser(request);
@@ -59,52 +100,22 @@ async function createHandler(request: FastifyRequest, reply: FastifyReply) {
 	});
 }
 
-const allowedSections = ['information', 'vars', 'area'] as const;
-
-type IEditSections = (typeof allowedSections)[number];
-
-interface IEditInformation {
-	title: string | null;
-	description: string | null;
-	tags: Array<string>;
-	color: TRGB;
-	draft: boolean;
-}
-
-interface IEditVars {
-	vars: Array<IStoryVars>;
-}
-
-interface IEditArea {
-	frames: Array<IStoryFrame>;
-	offset: IStoryOffset;
-	zoom: number;
-}
-
 async function editHandler(
-	request: FastifyRequest<{
-		Params: {
-			id: string;
-		};
-		Querystring: {
-			sections: IEditSections;
-		};
-		Body: IEditInformation & IEditVars & IEditArea;
-	}>,
+	request: FastifyRequest<IEdit>,
 	reply: FastifyReply,
 ) {
-	const { sections } = request.query;
+	const { section } = request.params;
 
-	const schemas: Record<IEditSections, ObjectSchema> = {
-		information: EditInformationSchema,
+	const schemas: Record<IEditSection, ObjectSchema> = {
+		info: EditInformationSchema,
 		vars: EditVarsSchema,
 		area: EditAreaSchema,
 	};
 
-	const schema = schemas[sections];
+	const schema = schemas[section];
 
 	if (!schema) {
-		throw new Error('Schema not implemented');
+		return throwError(reply, 400, 'Схема не найдена');
 	}
 
 	const { error } = schema.validate(request.body);
@@ -119,7 +130,7 @@ async function editHandler(
 		return throwError(reply, 404, 'История не найдена');
 	}
 
-	if (sections === 'information') {
+	if (section === 'info') {
 		const { title, description, tags, color, draft } = request.body;
 
 		story.title = title;
@@ -132,12 +143,14 @@ async function editHandler(
 			  : DEFAULT_COLOR;
 		story.draft = draft;
 		story.darkTheme = Boolean(contrastText(story.color));
-	} else if (sections === 'vars') {
+	} else if (section === 'vars') {
 		const { vars } = request.body;
 
 		story.vars = vars;
-	} else if (sections === 'area') {
+	} else if (section === 'area') {
 		const { frames, offset, zoom } = request.body;
+		const storyObject = story.toObject();
+		const difference = detailedDiff(storyObject.frames, frames);
 
 		for (const frame of story.frames) {
 			if (frame.imageUrl) {
@@ -155,6 +168,24 @@ async function editHandler(
 			}
 		}
 
+		const splitVersion = story.version ? story.version.split('.') : '1.0';
+
+		if (
+			Object.keys(difference.added).length ||
+			Object.keys(difference.deleted).length
+		) {
+			story.version = `${+splitVersion[0] + 1}.0`;
+		} else if (Object.keys(difference.updated).length) {
+			const updatedOnlyCoordinates = Object.values(difference.updated).every(
+				(frame: IStoryFrame) =>
+					Object.keys(frame).length === 2 && frame.x && frame.y,
+			);
+
+			if (!updatedOnlyCoordinates) {
+				story.version = `${splitVersion[0]}.${+splitVersion[1] + 1}`;
+			}
+		}
+
 		story.frames = frames;
 		story.offset = offset;
 		story.zoom = zoom;
@@ -168,11 +199,7 @@ async function editHandler(
 }
 
 async function deleteHandler(
-	request: FastifyRequest<{
-		Params: {
-			id: string;
-		};
-	}>,
+	request: FastifyRequest<IParamId>,
 	reply: FastifyReply,
 ) {
 	const user = await useUser(request);
@@ -215,11 +242,7 @@ async function deleteHandler(
 }
 
 async function likeHandler(
-	request: FastifyRequest<{
-		Params: {
-			id: string;
-		};
-	}>,
+	request: FastifyRequest<IParamId>,
 	reply: FastifyReply,
 ) {
 	const user = await useUser(request);
@@ -253,14 +276,10 @@ async function likeHandler(
 }
 
 async function searchHandler(
-	request: FastifyRequest<{
-		Querystring: {
-			row: string;
-		};
-	}>,
+	request: FastifyRequest<ISearch>,
 	reply: FastifyReply,
 ) {
-	const { row } = request.query;
+	const { row } = request.params;
 
 	const stories = await storiesModel
 		.find({

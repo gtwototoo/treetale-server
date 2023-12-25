@@ -22,6 +22,7 @@
 		"@fastify/multipart": "^8.0.0",
 		"@next/env": "^13.4.12",
 		"cross-env": "^7.0.3",
+		"deep-object-diff": "^1.1.9",
 		"fastify": "^4.24.3",
 		"form-data": "^4.0.0",
 		"got": "^12.6.1",

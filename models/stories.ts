@@ -42,6 +42,7 @@ export interface IStorySchema {
 	_id: string;
 	storyId: number;
 	userId: number;
+	version: string;
 	imageUrl: string | null;
 	title: string | null;
 	description: string | null;
@@ -81,6 +82,10 @@ export const storiesModel = mongoose.model<IStorySchema>(
 		userId: {
 			type: Number,
 			required: true,
+		},
+		version: {
+			type: String,
+			default: '1.0',
 		},
 		imageUrl: {
 			type: String,

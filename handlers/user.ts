@@ -6,12 +6,22 @@ import { UpdateSchema } from '../schemas/user.js';
 import type { TRGB } from '../utils/contrast.js';
 import { throwError } from '../utils/error.js';
 
+interface IBodyId {
+	Body: {
+		id: number;
+	};
+}
+
+interface IUpdate {
+	Body: {
+		name: string;
+		description: string | null;
+		color: TRGB;
+	};
+}
+
 async function subscribeHandler(
-	request: FastifyRequest<{
-		Body: {
-			id: number;
-		};
-	}>,
+	request: FastifyRequest<IBodyId>,
 	reply: FastifyReply,
 ) {
 	const user = await useUser(request);
@@ -36,11 +46,7 @@ async function subscribeHandler(
 }
 
 async function unsubscribeHandler(
-	request: FastifyRequest<{
-		Body: {
-			id: number;
-		};
-	}>,
+	request: FastifyRequest<IBodyId>,
 	reply: FastifyReply,
 ) {
 	const user = await useUser(request);
@@ -67,13 +73,7 @@ async function unsubscribeHandler(
 }
 
 async function updateHandler(
-	request: FastifyRequest<{
-		Body: {
-			name: string;
-			description: string | null;
-			color: TRGB;
-		};
-	}>,
+	request: FastifyRequest<IUpdate>,
 	reply: FastifyReply,
 ) {
 	const user = await useUser(request);

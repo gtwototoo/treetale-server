@@ -49,9 +49,9 @@ export function routes(
 	/* story */
 
 	fastify.put('/story/create', story.createHandler);
-	fastify.post('/story/:id/edit', story.editHandler);
+	fastify.post('/story/:id/edit/:section', story.editHandler);
 	fastify.delete('/story/:id', story.deleteHandler);
-	fastify.get('/story/search', story.searchHandler);
+	fastify.get('/story/search/:row', story.searchHandler);
 
 	// updates
 	fastify.put('/story/:id/like', story.likeHandler);

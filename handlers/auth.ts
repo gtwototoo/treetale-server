@@ -10,12 +10,21 @@ import nodemailer from 'nodemailer';
 import { useUser } from '../hooks.js';
 import { throwError } from '../utils/error.js';
 
+interface ISignIn {
+	Body: {
+		value: string;
+	};
+}
+
+interface ISignUp {
+	Body: {
+		name: string;
+		code: string;
+	};
+}
+
 async function signInHandler(
-	request: FastifyRequest<{
-		Body: {
-			value: string;
-		};
-	}>,
+	request: FastifyRequest<ISignIn>,
 	reply: FastifyReply,
 ) {
 	if (await useUser(request)) {
@@ -149,12 +158,7 @@ async function signInHandler(
 }
 
 async function signUpHandler(
-	request: FastifyRequest<{
-		Body: {
-			name: string;
-			code: string;
-		};
-	}>,
+	request: FastifyRequest<ISignUp>,
 	reply: FastifyReply,
 ) {
 	if (await useUser(request)) {

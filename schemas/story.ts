@@ -1,5 +1,6 @@
 import Joi from 'joi';
 import { allowedVarsExpect } from '../models/stories.js';
+import { colorSchema } from './index.js';
 
 const ChoiceSchema = Joi.object({
 	choiceId: Joi.number().integer().required(),
@@ -47,7 +48,7 @@ export const EditInformationSchema = Joi.object({
 	}),
 	imageUrl: Joi.string().allow(null).allow(''),
 	tags: Joi.array().items(Joi.string().max(32)).max(12).required(),
-	color: Joi.array().items(Joi.number().integer()).max(3).required(),
+	color: colorSchema,
 	draft: Joi.boolean().required(),
 }).required();
 

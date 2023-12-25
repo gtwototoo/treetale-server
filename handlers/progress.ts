@@ -1,20 +1,23 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
+import { useUser } from '../hooks.js';
 import { ProgressModel } from '../models/progresses.js';
 import { ProgressSchema } from '../schemas/progress.js';
 import { throwError } from '../utils/error.js';
-import { useUser } from '../hooks.js';
 
-type TRequest = FastifyRequest<{
+interface IUpdateOrCreate {
 	Params: {
 		storyId: string;
 	};
 	Body: {
 		choiceId: number;
 	};
-}>;
+}
 
-async function updateOrCreateHandler(request: TRequest, reply: FastifyReply) {
+async function updateOrCreateHandler(
+	request: FastifyRequest<IUpdateOrCreate>,
+	reply: FastifyReply,
+) {
 	const user = await useUser(request);
 
 	if (!user) {
@@ -33,6 +36,15 @@ async function updateOrCreateHandler(request: TRequest, reply: FastifyReply) {
 		readerId: user.userId,
 		storyId: +request.params.storyId,
 	};
+
+	const progress = await ProgressModel.findOne({
+		readerId: user.userId,
+		storyId: +request.params.storyId,
+	});
+
+	// if (!progress) {
+	//
+	// }
 
 	await ProgressModel.updateOne(
 		newProgress,
