@@ -51,6 +51,7 @@ export function routes(
 	fastify.put('/story/create', story.createHandler);
 	fastify.post('/story/:id/edit/:section', story.editHandler);
 	fastify.delete('/story/:id', story.deleteHandler);
+	fastify.post('/story/publish/:id', story.publishRequestHandler);
 	fastify.get('/story/search/:row', story.searchHandler);
 
 	// updates

@@ -35,21 +35,25 @@ const FrameSchema = Joi.object({
 	choices: Joi.array().items(ChoiceSchema).max(10).required(),
 });
 
+export const statuses = ['draft', 'review', 'published'] as const;
+
 export const EditInformationSchema = Joi.object({
-	title: Joi.when('draft', {
-		is: Joi.boolean().valid(false),
-		then: Joi.string().min(4).max(50).required(),
-		otherwise: Joi.string().allow(null).min(4).max(50),
+	title: Joi.when('status', {
+		is: Joi.string().valid('draft'),
+		then: Joi.string().allow(null).min(4).max(50),
+		otherwise: Joi.string().min(4).max(50).required(),
 	}),
-	description: Joi.when('draft', {
-		is: Joi.boolean().valid(false),
-		then: Joi.string().max(500).required(),
-		otherwise: Joi.string().allow(null).max(500),
+	description: Joi.when('status', {
+		is: Joi.string().valid('draft'),
+		then: Joi.string().allow(null).max(500),
+		otherwise: Joi.string().max(500).required(),
 	}),
 	imageUrl: Joi.string().allow(null).allow(''),
 	tags: Joi.array().items(Joi.string().max(32)).max(12).required(),
 	color: colorSchema,
-	draft: Joi.boolean().required(),
+	status: Joi.string()
+		.valid(...statuses)
+		.required(),
 }).required();
 
 export const EditVarsSchema = Joi.object({

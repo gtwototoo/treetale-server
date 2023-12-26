@@ -14,6 +14,7 @@ import {
 	type IStoryFrame,
 	type IStoryOffset,
 	type IStoryVars,
+	type TStoryStatus,
 } from '../models/index.js';
 import {
 	EditAreaSchema,
@@ -31,7 +32,7 @@ interface IEditInformation {
 	description: string | null;
 	tags: Array<string>;
 	color: TRGB;
-	draft: boolean;
+	status: TStoryStatus;
 }
 
 interface IEditVars {
@@ -73,12 +74,12 @@ async function createHandler(request: FastifyRequest, reply: FastifyReply) {
 
 	const { userId } = user;
 
-	const storiesLength = await storiesModel.countDocuments({
+	const draftCount = await storiesModel.countDocuments({
 		userId,
-		draft: true,
+		status: 'draft',
 	});
 
-	if (storiesLength >= STORIES_MAX_DRAFTS) {
+	if (draftCount >= STORIES_MAX_DRAFTS) {
 		return throwError(reply, 403, 'Превышено количество черновиков');
 	}
 
@@ -131,7 +132,7 @@ async function editHandler(
 	}
 
 	if (section === 'info') {
-		const { title, description, tags, color, draft } = request.body;
+		const { title, description, tags, color, status } = request.body;
 
 		story.title = title;
 		story.description = description;
@@ -141,7 +142,7 @@ async function editHandler(
 			: story.color.length
 			  ? story.color
 			  : DEFAULT_COLOR;
-		story.draft = draft;
+		story.status = status;
 		story.darkTheme = Boolean(contrastText(story.color));
 	} else if (section === 'vars') {
 		const { vars } = request.body;
@@ -275,6 +276,32 @@ async function likeHandler(
 	});
 }
 
+async function publishRequestHandler(
+	request: FastifyRequest<IParamId>,
+	reply: FastifyReply,
+) {
+	const user = await useUser(request);
+
+	if (!user) {
+		return throwError(reply, 401);
+	}
+
+	const story = await useStory(request);
+
+	if (!story) {
+		return throwError(reply, 404, 'История не найдена');
+	}
+
+	// тут надо будет поменять published на review
+	story.status = story.status === 'draft' ? 'published' : 'draft';
+
+	await story.save();
+
+	reply.send({
+		error: false,
+	});
+}
+
 async function searchHandler(
 	request: FastifyRequest<ISearch>,
 	reply: FastifyReply,
@@ -284,7 +311,7 @@ async function searchHandler(
 	const stories = await storiesModel
 		.find({
 			title: { $regex: row, $options: 'i' },
-			draft: false,
+			status: 'published',
 		})
 		.select(STORY_WITHOUT_WORKSPACE)
 		.lean();
@@ -306,4 +333,5 @@ export const story = {
 	deleteHandler,
 	likeHandler,
 	searchHandler,
+	publishRequestHandler,
 };

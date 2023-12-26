@@ -18,19 +18,15 @@ export interface IStoryFrame {
 	imageUrl: string | null;
 	title: string | null;
 	text: string | null;
-
-	/* draft */
-
 	x: number;
 	y: number;
 	hidden: boolean;
-
-	/* draft */
-
 	choices: Array<IStoryFrameChoice>;
 }
 
 export const allowedVarsExpect = ['Строка', 'Число', 'Да/Нет'] as const;
+
+export type TStoryStatus = 'draft' | 'review' | 'published';
 
 export interface IStoryVars {
 	name: string | null;
@@ -48,18 +44,12 @@ export interface IStorySchema {
 	description: string | null;
 	tags: Array<string>;
 	color: TRGB;
-	draft: boolean;
+	status: TStoryStatus;
 	darkTheme: boolean;
-
-	/* draft */
-
 	vars: Array<IStoryVars>;
 	frames: Array<IStoryFrame>;
 	offset: IStoryOffset;
 	zoom: number;
-
-	/* draft */
-
 	likes: Array<number>;
 	created: number;
 }
@@ -118,16 +108,13 @@ export const storiesModel = mongoose.model<IStorySchema>(
 			],
 			default: DEFAULT_COLOR,
 		},
-		draft: {
-			type: Boolean,
-			default: true,
+		status: {
+			type: String,
+			default: 'draft',
 		},
 		darkTheme: {
 			type: Boolean,
 		},
-
-		/* draft */
-
 		vars: [
 			{
 				_id: false,
@@ -164,9 +151,6 @@ export const storiesModel = mongoose.model<IStorySchema>(
 					type: String,
 					default: null,
 				},
-
-				/* draft */
-
 				x: {
 					type: Number,
 					default: 0,
@@ -179,9 +163,6 @@ export const storiesModel = mongoose.model<IStorySchema>(
 					type: Boolean,
 					default: false,
 				},
-
-				/* draft */
-
 				choices: [
 					{
 						_id: false,
@@ -249,9 +230,6 @@ export const storiesModel = mongoose.model<IStorySchema>(
 			type: Number,
 			default: 100,
 		},
-
-		/* draft */
-
 		likes: [
 			{
 				_id: false,
