@@ -1,10 +1,16 @@
 import mongoose from 'mongoose';
 
+export interface IProgress {
+	choiceId: number;
+	frameId: number;
+	nextFrameId: number;
+}
+
 export interface IProgressData {
 	storyId: number;
-	version: number;
+	version: string;
 	readerId: number;
-	choices: Array<number>;
+	choices: Array<IProgress>;
 	started?: number;
 	updated?: number;
 }
@@ -12,7 +18,6 @@ export interface IProgressData {
 const progressSchema = new mongoose.Schema<IProgressData>(
 	{
 		storyId: Number,
-		version: Number,
 		readerId: Number,
 		choices: Array,
 		started: {
@@ -23,6 +28,7 @@ const progressSchema = new mongoose.Schema<IProgressData>(
 			type: Number,
 			default: Date.now,
 		},
+		version: String,
 	},
 	{
 		versionKey: false,

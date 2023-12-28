@@ -59,7 +59,7 @@ export function routes(
 
 	/* story */
 
-	fastify.post('/progress/:storyId', progress.updateOrCreateHandler);
+	fastify.post('/progress/:id', progress.updateOrCreateHandler);
 
 	done();
 }
