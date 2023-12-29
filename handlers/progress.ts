@@ -93,7 +93,7 @@ async function updateOrCreateHandler(
 				choices: {
 					frameId: frame.frameId,
 					choiceId,
-					nextFrameId: choice.choiceId,
+					nextFrameId: choice.frameId,
 				},
 			},
 		});
