@@ -14,6 +14,7 @@ import {
 	type IStoryFrame,
 	type IStoryOffset,
 	type IStoryVars,
+	type TGenre,
 	type TStoryStatus,
 } from '../models/index.js';
 import {
@@ -33,6 +34,7 @@ interface IEditInformation {
 	tags: Array<string>;
 	color: TRGB;
 	status: TStoryStatus;
+	genre: TGenre;
 }
 
 interface IEditVars {
@@ -132,7 +134,7 @@ async function editHandler(
 	}
 
 	if (section === 'info') {
-		const { title, description, tags, color, status } = request.body;
+		const { title, description, tags, color, status, genre } = request.body;
 
 		story.title = title;
 		story.description = description;
@@ -143,6 +145,7 @@ async function editHandler(
 			  ? story.color
 			  : DEFAULT_COLOR;
 		story.status = status;
+		story.genre = genre;
 		story.darkTheme = Boolean(contrastText(story.color));
 	} else if (section === 'vars') {
 		const { vars } = request.body;

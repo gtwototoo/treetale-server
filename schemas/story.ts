@@ -1,4 +1,5 @@
 import Joi from 'joi';
+import { GENRES_LIST } from '../constants.js';
 import { allowedVarsExpect } from '../models/stories.js';
 import { colorSchema } from './index.js';
 
@@ -48,6 +49,10 @@ export const EditInformationSchema = Joi.object({
 		then: Joi.string().allow(null).max(500),
 		otherwise: Joi.string().max(500).required(),
 	}),
+	genre: Joi.string()
+		.valid(...GENRES_LIST)
+		.allow(null)
+		.allow(''),
 	imageUrl: Joi.string().allow(null).allow(''),
 	tags: Joi.array().items(Joi.string().max(32)).max(12).required(),
 	color: colorSchema,

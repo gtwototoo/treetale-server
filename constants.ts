@@ -32,3 +32,18 @@ export const STORY_WITHOUT_WORKSPACE = {
 	offset: 0,
 	frames: 0,
 };
+
+export const GENRES_LIST = [
+	'horror',
+	'humor',
+	'adventure',
+	'fantastic',
+	'historical',
+	'action',
+	'fantasy',
+	'romance',
+	'detective',
+	'thriller',
+	'adult',
+	'drama',
+] as const;

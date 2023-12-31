@@ -1,5 +1,5 @@
 import mongoose, { type Document } from 'mongoose';
-import { DEFAULT_COLOR } from '../constants.js';
+import { DEFAULT_COLOR, GENRES_LIST } from '../constants.js';
 import type { TRGB } from '../utils/contrast.js';
 
 export interface IStoryOffset {
@@ -34,6 +34,8 @@ export interface IStoryVars {
 	value: string | null;
 }
 
+export type TGenre = (typeof GENRES_LIST)[number];
+
 export interface IStorySchema {
 	_id: string;
 	storyId: number;
@@ -44,6 +46,7 @@ export interface IStorySchema {
 	description: string | null;
 	tags: Array<string>;
 	color: TRGB;
+	genre: TGenre;
 	status: TStoryStatus;
 	darkTheme: boolean;
 	vars: Array<IStoryVars>;
@@ -111,6 +114,10 @@ export const storiesModel = mongoose.model<IStorySchema>(
 		status: {
 			type: String,
 			default: 'draft',
+		},
+		genre: {
+			type: String,
+			default: 'adventure',
 		},
 		darkTheme: {
 			type: Boolean,
