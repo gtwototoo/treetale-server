@@ -19,6 +19,7 @@ import {
 } from '../models/index.js';
 import {
 	EditAreaSchema,
+	EditInformationPublishSchema,
 	EditInformationSchema,
 	EditVarsSchema,
 } from '../schemas/story.js';
@@ -134,7 +135,7 @@ async function editHandler(
 	}
 
 	if (section === 'info') {
-		const { title, description, tags, color, status, genre } = request.body;
+		const { title, description, tags, color, genre } = request.body;
 
 		story.title = title;
 		story.description = description;
@@ -144,7 +145,6 @@ async function editHandler(
 			: story.color.length
 			  ? story.color
 			  : DEFAULT_COLOR;
-		story.status = status;
 		story.genre = genre;
 		story.darkTheme = Boolean(contrastText(story.color));
 	} else if (section === 'vars') {
@@ -279,7 +279,33 @@ async function likeHandler(
 	});
 }
 
-async function publishRequestHandler(
+async function publishHandler(
+	request: FastifyRequest<IParamId>,
+	reply: FastifyReply,
+) {
+	const user = await useUser(request);
+
+	if (!user || user.role === 'member') {
+		return throwError(reply, 401);
+	}
+
+	const { id } = request.params;
+
+	await storiesModel.updateOne(
+		{
+			storyId: id,
+		},
+		{
+			status: 'published',
+		},
+	);
+
+	reply.send({
+		error: false,
+	});
+}
+
+async function reviewRequestHandler(
 	request: FastifyRequest<IParamId>,
 	reply: FastifyReply,
 ) {
@@ -295,8 +321,23 @@ async function publishRequestHandler(
 		return throwError(reply, 404, 'История не найдена');
 	}
 
-	// тут надо будет поменять published на review
-	story.status = story.status === 'draft' ? 'published' : 'draft';
+	const { title, description, genre, imageUrl, tags, color } =
+		story.toObject();
+
+	const { error } = EditInformationPublishSchema.validate({
+		title,
+		description,
+		genre,
+		imageUrl,
+		tags,
+		color,
+	});
+
+	if (error) {
+		return throwError(reply, 400, error.message);
+	}
+
+	story.status = story.status === 'draft' ? 'review' : 'draft';
 
 	await story.save();
 
@@ -336,5 +377,6 @@ export const story = {
 	deleteHandler,
 	likeHandler,
 	searchHandler,
-	publishRequestHandler,
+	reviewRequestHandler,
+	publishHandler,
 };

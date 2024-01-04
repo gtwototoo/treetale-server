@@ -38,17 +38,18 @@ const FrameSchema = Joi.object({
 
 export const statuses = ['draft', 'review', 'published'] as const;
 
+export const EditInformationPublishSchema = Joi.object({
+	title: Joi.string().min(4).max(50),
+	description: Joi.string().min(10).max(500),
+	genre: Joi.string().valid(...GENRES_LIST),
+	imageUrl: Joi.string().allow(null).allow(''),
+	tags: Joi.array().items(Joi.string().max(32)).max(12),
+	color: colorSchema,
+}).required();
+
 export const EditInformationSchema = Joi.object({
-	title: Joi.when('status', {
-		is: Joi.string().valid('draft'),
-		then: Joi.string().allow(null).min(4).max(50),
-		otherwise: Joi.string().min(4).max(50).required(),
-	}),
-	description: Joi.when('status', {
-		is: Joi.string().valid('draft'),
-		then: Joi.string().allow(null).max(500),
-		otherwise: Joi.string().max(500).required(),
-	}),
+	title: Joi.string().allow(null).max(50),
+	description: Joi.string().allow(null).max(500),
 	genre: Joi.string()
 		.valid(...GENRES_LIST)
 		.allow(null)
@@ -56,9 +57,6 @@ export const EditInformationSchema = Joi.object({
 	imageUrl: Joi.string().allow(null).allow(''),
 	tags: Joi.array().items(Joi.string().max(32)).max(12).required(),
 	color: colorSchema,
-	status: Joi.string()
-		.valid(...statuses)
-		.required(),
 }).required();
 
 export const EditVarsSchema = Joi.object({

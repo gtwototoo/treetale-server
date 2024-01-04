@@ -2,6 +2,8 @@ import mongoose from 'mongoose';
 import { DEFAULT_COLOR } from '../constants.js';
 import type { TRGB } from '../utils/contrast.js';
 
+type IUserRole = 'member' | 'admin' | 'moderator';
+
 export interface IUser {
 	_id: string;
 	userId: number;
@@ -9,6 +11,7 @@ export interface IUser {
 	imageUrl: string | null;
 	email: string;
 	name: string;
+	role: IUserRole;
 	color: TRGB;
 	description: string | null;
 	created: number;
@@ -37,6 +40,10 @@ export const usersModel = mongoose.model<IUser>(
 		name: {
 			type: String,
 			default: null,
+		},
+		role: {
+			type: String,
+			default: 'member',
 		},
 		description: {
 			type: String,
