@@ -63,8 +63,9 @@ interface IParamId {
 }
 
 interface ISearch {
-	Params: {
+	Querystring: {
 		row: string;
+		genres: string;
 	};
 }
 
@@ -346,17 +347,32 @@ async function reviewRequestHandler(
 	});
 }
 
+interface IFilter {
+	title?: { $regex: string; $options: string };
+	status: TStoryStatus;
+	genre?: { $in: Array<TGenre> };
+}
+
 async function searchHandler(
 	request: FastifyRequest<ISearch>,
 	reply: FastifyReply,
 ) {
-	const { row } = request.params;
+	const { row, genres } = request.query;
+
+	const filter: IFilter = {
+		status: 'published',
+	};
+
+	if (row) {
+		filter.title = { $regex: row, $options: 'i' };
+	}
+
+	if (genres) {
+		filter.genre = { $in: genres.split(',') as Array<TGenre> };
+	}
 
 	const stories = await storiesModel
-		.find({
-			title: { $regex: row, $options: 'i' },
-			status: 'published',
-		})
+		.find(filter)
 		.select(STORY_WITHOUT_WORKSPACE)
 		.lean();
 
