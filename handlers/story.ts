@@ -1,5 +1,8 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
+import createDOMPurify from 'dompurify';
+import { JSDOM } from 'jsdom';
+
 import { detailedDiff } from 'deep-object-diff';
 import type { ObjectSchema } from 'joi';
 import {
@@ -68,6 +71,9 @@ interface ISearch {
 		genres: string;
 	};
 }
+
+const window = new JSDOM('').window;
+const DOMPurify = createDOMPurify(window);
 
 async function createHandler(request: FastifyRequest, reply: FastifyReply) {
 	const user = await useUser(request);
@@ -138,8 +144,12 @@ async function editHandler(
 	if (section === 'info') {
 		const { title, description, tags, color, genre } = request.body;
 
+		const cleanDescription = description
+			? DOMPurify.sanitize(description)
+			: description;
+
 		story.title = title;
-		story.description = description;
+		story.description = cleanDescription;
 		story.tags = tags;
 		story.color = color.length
 			? color
@@ -156,6 +166,20 @@ async function editHandler(
 		const { frames, offset, zoom } = request.body;
 		const storyObject = story.toObject();
 		const difference = detailedDiff(storyObject.frames, frames);
+
+		for (const frame of frames) {
+			const text = frame.text;
+			const cleanText = text ? DOMPurify.sanitize(text) : text;
+
+			frame.text = cleanText;
+
+			for (const choice of frame.choices) {
+				const text = choice.text;
+				const cleanText = text ? DOMPurify.sanitize(text) : text;
+
+				choice.text = cleanText;
+			}
+		}
 
 		for (const frame of story.frames) {
 			if (frame.imageUrl) {
