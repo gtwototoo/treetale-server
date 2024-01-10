@@ -51,7 +51,7 @@ async function updateOrCreateHandler(
 		const choice = getChoiceFromId(story.frames[0], choiceId);
 
 		if (!choice?.frameId) {
-			return throwError(reply, 401, 'У варианта выбора отсутствует фрейм');
+			return throwError(reply, 401, 'У варианта выбора отсутствует блок');
 		}
 
 		const progressStages: Array<IProgress> = [
@@ -78,14 +78,14 @@ async function updateOrCreateHandler(
 			return throwError(
 				reply,
 				401,
-				'Фрейм в последнем варианте выбора не найден',
+				'Блок в последнем варианте выбора не найден',
 			);
 		}
 
 		const choice = getChoiceFromId(frame, choiceId);
 
 		if (!choice?.frameId) {
-			return throwError(reply, 401, 'У варианта выбора отсутствует фрейм');
+			return throwError(reply, 401, 'У варианта выбора отсутствует блок');
 		}
 
 		await ProgressModel.updateOne(progressInfo, {

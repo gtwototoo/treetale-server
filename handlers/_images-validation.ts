@@ -37,7 +37,7 @@ export async function validateSA(
 	if (isFrameFolder && frameId) {
 		const frame = story.frames.find((story) => story.frameId === +frameId);
 
-		if (!frame) return throwError(reply, 404, 'Фрейм не найден');
+		if (!frame) return throwError(reply, 404, 'Блок не найден');
 
 		if (upload && frame.imageUrl) {
 			reply.send({

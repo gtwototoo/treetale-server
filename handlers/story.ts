@@ -14,6 +14,7 @@ import { useStory, useUser } from '../hooks.js';
 import {
 	deleteImagesModel,
 	storiesModel,
+	type INote,
 	type IStoryFrame,
 	type IStoryOffset,
 	type IStoryVars,
@@ -24,13 +25,14 @@ import {
 	EditAreaSchema,
 	EditInformationPublishSchema,
 	EditInformationSchema,
+	EditNotesSchema,
 	EditVarsSchema,
 } from '../schemas/story.js';
 import { contrastText, type TRGB } from '../utils/contrast.js';
 import { throwError } from '../utils/error.js';
 import { loadUsers } from '../utils/load-users.js';
 
-type IEditSection = 'info' | 'vars' | 'area';
+type IEditSection = 'info' | 'vars' | 'area' | 'notes';
 
 interface IEditInformation {
 	title: string | null;
@@ -45,6 +47,10 @@ interface IEditVars {
 	vars: Array<IStoryVars>;
 }
 
+interface IEditNotes {
+	notes: Array<INote>;
+}
+
 interface IEditArea {
 	frames: Array<IStoryFrame>;
 	offset: IStoryOffset;
@@ -56,7 +62,7 @@ interface IEdit {
 		id: string;
 		section: IEditSection;
 	};
-	Body: IEditInformation & IEditVars & IEditArea;
+	Body: IEditInformation & IEditVars & IEditArea & IEditNotes;
 }
 
 interface IParamId {
@@ -121,6 +127,7 @@ async function editHandler(
 		info: EditInformationSchema,
 		vars: EditVarsSchema,
 		area: EditAreaSchema,
+		notes: EditNotesSchema,
 	};
 
 	const schema = schemas[section];
@@ -158,6 +165,10 @@ async function editHandler(
 			  : DEFAULT_COLOR;
 		story.genre = genre;
 		story.darkTheme = Boolean(contrastText(story.color));
+	} else if (section === 'notes') {
+		const { notes } = request.body;
+
+		story.notes = notes;
 	} else if (section === 'vars') {
 		const { vars } = request.body;
 
@@ -165,7 +176,10 @@ async function editHandler(
 	} else if (section === 'area') {
 		const { frames, offset, zoom } = request.body;
 		const storyObject = story.toObject();
-		const difference = detailedDiff(storyObject.frames, frames);
+		const { added, updated, deleted } = detailedDiff(
+			storyObject.frames,
+			frames,
+		);
 
 		for (const frame of frames) {
 			const text = frame.text;
@@ -199,18 +213,16 @@ async function editHandler(
 
 		const splitVersion = story.version ? story.version.split('.') : '1.0';
 
-		if (
-			Object.keys(difference.added).length ||
-			Object.keys(difference.deleted).length
-		) {
+		if (Object.keys(added).length || Object.keys(deleted).length) {
 			story.version = `${+splitVersion[0] + 1}.0`;
-		} else if (Object.keys(difference.updated).length) {
-			const updatedOnlyCoordinates = Object.values(difference.updated).every(
-				(frame: IStoryFrame) =>
-					Object.keys(frame).length === 2 && frame.x && frame.y,
-			);
+		} else if (Object.keys(updated).length) {
+			const updatedOnlyEditingParams = (frame: IStoryFrame) => {
+				return Object.keys(frame).every((key) =>
+					['x', 'y', 'title'].includes(key),
+				);
+			};
 
-			if (!updatedOnlyCoordinates) {
+			if (!Object.values(updated).every(updatedOnlyEditingParams)) {
 				story.version = `${splitVersion[0]}.${+splitVersion[1] + 1}`;
 			}
 		}

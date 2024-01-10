@@ -28,7 +28,7 @@ const ChoiceSchema = Joi.object({
 const FrameSchema = Joi.object({
 	frameId: Joi.number().integer().required(),
 	imageUrl: Joi.string().allow(null).allow(''),
-	title: Joi.string().max(100).allow(null),
+	title: Joi.string().min(4).max(25).allow(null),
 	text: Joi.string().max(1500).allow(null),
 	x: Joi.number().required(),
 	y: Joi.number().required(),
@@ -68,6 +68,17 @@ export const EditVarsSchema = Joi.object({
 					.valid(...allowedVarsExpect)
 					.required(),
 				value: Joi.string().allow(null).max(32),
+			}),
+		)
+		.required(),
+}).required();
+
+export const EditNotesSchema = Joi.object({
+	notes: Joi.array()
+		.items(
+			Joi.object({
+				text: Joi.string().max(500),
+				tags: Joi.array().items(Joi.string().max(32)).max(12),
 			}),
 		)
 		.required(),

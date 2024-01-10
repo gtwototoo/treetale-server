@@ -34,6 +34,11 @@ export interface IStoryVars {
 	value: string | null;
 }
 
+export interface INote {
+	tags: Array<string>;
+	text: string;
+}
+
 export type TGenre = (typeof GENRES_LIST)[number];
 
 export interface IStorySchema {
@@ -50,6 +55,7 @@ export interface IStorySchema {
 	status: TStoryStatus;
 	darkTheme: boolean;
 	vars: Array<IStoryVars>;
+	notes: Array<INote>;
 	frames: Array<IStoryFrame>;
 	offset: IStoryOffset;
 	zoom: number;
@@ -122,6 +128,25 @@ export const storiesModel = mongoose.model<IStorySchema>(
 		darkTheme: {
 			type: Boolean,
 		},
+		notes: [
+			{
+				_id: false,
+				text: {
+					type: String,
+					default: null,
+				},
+				tags: {
+					type: [
+						{
+							_id: false,
+							type: String,
+							required: true,
+						},
+					],
+					default: [],
+				},
+			},
+		],
 		vars: [
 			{
 				_id: false,
