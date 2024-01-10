@@ -1,5 +1,11 @@
+const authHtml = (
+	text: string,
+	authLinkHref: string,
+	buttonText: string,
+	img: string,
+) => `
 <div style="background: #fed7aa; border-radius: 1rem; padding: 2rem">
-	<img src="emailImg" style="height: 2rem; width: auto" />
+	<img src="${img}" style="height: 2rem; width: auto" />
 	<div
 		style="
 			background: white;
@@ -12,9 +18,9 @@
 			margin: auto;
 		"
 	>
-		<div>emailHtmlText</div>
+		<div>${text}</div>
 		<a
-			href="authLinkHref"
+			href="${authLinkHref}"
 			style="margin-top: 1.5rem; cursor: pointer; display: block"
 		>
 			<button
@@ -33,8 +39,11 @@
 					color: black;
 				"
 			>
-				emailButtonText
+				${buttonText}
 			</button>
 		</a>
 	</div>
 </div>
+`;
+
+export default authHtml;

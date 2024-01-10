@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto';
 import nodemailer from 'nodemailer';
 import { useUser } from '../hooks.js';
 import { throwError } from '../utils/error.js';
+import authHtml from './auth-html.js';
 
 interface ISignIn {
 	Body: {
@@ -59,12 +60,12 @@ async function signInHandler(
 	const authLink = await authLinksModel.findOne({
 		email,
 		created: {
-			$gte: Date.now() - ms('10m'),
+			$gte: Date.now() - ms('5m'),
 		},
 	});
 
 	if (authLink) {
-		return throwError(reply, 402, 'Можно отправлять раз в 10 минут');
+		return throwError(reply, 402, 'Можно отправлять раз в 5 минут');
 	}
 
 	const code = nanoid(AUTH_LINKS_CODE_LENGTH);
@@ -100,68 +101,20 @@ async function signInHandler(
 		регистрировались на нашем сервисе — удалите или проигнорируйте это
 		письмо.`;
 		const emailButtonText = user ? 'Авторизоваться' : 'Зарегистрироваться';
-		const emailImg = `${process.env.TREETALE_CLIENT_URL}/full-logo.svg`;
-
-		// const emailHtml = (
-		// 	await JSDOM.fromFile(process.cwd() + '/static/email-template.html', {
-		// 		contentType: 'text/html; charset=utf-8',
-		// 	})
-		// ).serialize();
+		const emailImg = `${process.env.TREETALE_CLIENT_URL}/full-logo.png`;
+		const subject = user
+			? 'Подтверждение входа на TREETALE'
+			: 'Завершение регистрации на TREETALE';
+		const text = user
+			? `Для завершения входа, перейдите по ссылке ниже:\n${authLinkHref}\n\n${expiredText}`
+			: `Для завершения регистрации, перейдите по ссылке ниже:\n${authLinkHref}\n\n${expiredText}\n\nЕсли Вы не регистрировались на нашем сервисе — удалите или проигнорируйте это письмо.`;
 
 		await transporter.sendMail({
 			from: '"TREETALE (Истории, комиксы, фанфики, тесты)" <noreply@treetale.ru>',
 			to: email,
-			subject: user
-				? 'Подтверждение входа на TREETALE'
-				: 'Завершение регистрации на TREETALE',
-			text: user
-				? `Для завершения входа, перейдите по ссылке ниже:\n${authLinkHref}\n\n${expiredText}`
-				: `Для завершения регистрации, перейдите по ссылке ниже:\n${authLinkHref}\n\n${expiredText}\n\nЕсли Вы не регистрировались на нашем сервисе — удалите или проигнорируйте это письмо.`,
-			html: `<div style="background: #fed7aa; border-radius: 1rem; padding: 2rem">
-			<img src="emailImg" style="height: 2rem; width: auto" />
-			<div
-				style="
-					background: white;
-					border-radius: 0.75rem;
-					max-width: 36rem;
-					padding: 2rem;
-					text-align: left;
-					font-size: 1.125rem;
-					line-height: 1.75rem;
-					margin: auto;
-				"
-			>
-				<div>emailHtmlText</div>
-				<a
-					href="authLinkHref"
-					style="margin-top: 1.5rem; cursor: pointer; display: block"
-				>
-					<button
-						style="
-							width: 100%;
-							background: #fed7aa;
-							padding-left: 1.5rem;
-							padding-right: 1.5rem;
-							padding-top: 0.75rem;
-							padding-bottom: 0.75rem;
-							border-radius: 0.5rem;
-							text-align: left;
-							border: none;
-							font: inherit;
-							cursor: pointer;
-							color: black;
-						"
-					>
-						emailButtonText
-					</button>
-				</a>
-			</div>
-		</div>
-		`
-				.replace('emailButtonText', emailButtonText)
-				.replace('emailHtmlText', emailHtmlText)
-				.replace('emailImg', emailImg)
-				.replace('authLinkHref', authLinkHref),
+			subject,
+			text,
+			html: authHtml(emailHtmlText, authLinkHref, emailButtonText, emailImg),
 		});
 	} catch (e) {
 		console.error(e);
