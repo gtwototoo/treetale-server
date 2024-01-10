@@ -5,7 +5,7 @@ const authHtml = (
 	img: string,
 ) => `
 <div style="background: #fed7aa; border-radius: 1rem; padding: 2rem">
-	<img src="${img}" style="height: 2rem; width: auto" />
+	<img src="${img}" style="height: 2rem; width: auto; margin: auto; display: block; margin-bottom: 32px;" />
 	<div
 		style="
 			background: white;
