@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { useStory, useUser } from '../hooks.js';
 
-import { ProgressModel, type IProgress } from '../models/progresses.js';
+import { progressModel, type IProgress } from '../models/progresses.js';
 import { ProgressSchema } from '../schemas/progress.js';
 import { throwError } from '../utils/error.js';
 import { getChoiceFromId, getFrameFromId } from '../utils/index.js';
@@ -45,7 +45,7 @@ async function updateOrCreateHandler(
 		version: story.version,
 	};
 
-	const progress = await ProgressModel.findOne(progressInfo);
+	const progress = await progressModel.findOne(progressInfo);
 
 	if (!progress) {
 		const choice = getChoiceFromId(story.frames[0], choiceId);
@@ -62,7 +62,7 @@ async function updateOrCreateHandler(
 			},
 		];
 
-		await ProgressModel.create({
+		await progressModel.create({
 			...progressInfo,
 			choices: progressStages,
 		});
@@ -88,7 +88,7 @@ async function updateOrCreateHandler(
 			return throwError(reply, 401, 'У варианта выбора отсутствует блок');
 		}
 
-		await ProgressModel.updateOne(progressInfo, {
+		await progressModel.updateOne(progressInfo, {
 			$push: {
 				choices: {
 					frameId: frame.frameId,

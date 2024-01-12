@@ -35,7 +35,7 @@ const progressSchema = new mongoose.Schema<IProgressData>(
 	},
 );
 
-export const ProgressModel = mongoose.model<IProgressData>(
+export const progressModel = mongoose.model<IProgressData>(
 	'progress',
 	progressSchema,
 );

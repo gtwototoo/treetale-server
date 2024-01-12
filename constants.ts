@@ -7,6 +7,13 @@ export const UPLOAD_MAX_FILE_SIZE = 20971520; // 20mb
 
 export const DEFAULT_COLOR: TRGB = [254, 215, 170];
 
+export const USER_WITHOUT_WORKSPACE = {
+	_id: 0,
+	zoom: 0,
+	offset: 0,
+	frames: 0,
+};
+
 export const COOKIE_OPTIONS: CookieSerializeOptions = {
 	httpOnly: true,
 	maxAge: ms('365d'),

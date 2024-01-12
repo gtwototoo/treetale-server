@@ -6,13 +6,13 @@ export async function useUser(request: FastifyRequest) {
 	const { sessionId } = request.cookies;
 
 	if (!sessionId) {
-		return;
+		return null;
 	}
 
 	const { valid, value } = request.unsignCookie(sessionId);
 
 	if (!valid) {
-		return;
+		return null;
 	}
 
 	const user = await usersModel
@@ -20,6 +20,7 @@ export async function useUser(request: FastifyRequest) {
 			sessionId: value,
 		})
 		.select({
+			_id: 0,
 			sessionId: 0,
 		});
 

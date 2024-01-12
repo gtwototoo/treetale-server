@@ -26,9 +26,11 @@ export function routes(
 	fastify.post('/user/update', user.updateHandler);
 
 	// subscribes
-	fastify.post('/user/subscribe', user.subscribeHandler);
-	fastify.post('/user/unsubscribe', user.unsubscribeHandler);
-
+	fastify.post('/user/subscribe/:id', user.subscribeHandler);
+	fastify.post('/user/unsubscribe/:id', user.unsubscribeHandler);
+	fastify.get('/user/get/:name', user.getHandler);
+	fastify.get('/user/stories/:type', user.storiesHandler);
+	fastify.get('/user/stats/:name', user.statsHandler);
 	/* session */
 
 	/* auth */
