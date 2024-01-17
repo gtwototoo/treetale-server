@@ -7,10 +7,28 @@ export interface IStoryOffset {
 	y: number;
 }
 
+export type TComparisonOperator = '=' | '≥' | '≤' | '>' | '<' | '≠';
+export type TMathOperator = '+' | '-' | '/' | '*' | '=';
+
+interface IOperation {
+	value: string;
+	variable: string;
+}
+
+export interface ILogicOperation extends IOperation {
+	symbol: TComparisonOperator;
+}
+
+export interface IMathOperation extends IOperation {
+	symbol: TMathOperator;
+}
+
 export interface IStoryFrameChoice {
 	choiceId: number;
-	frameId: number | null;
-	text: string | null;
+	frameId?: number;
+	logicOperations?: Array<ILogicOperation>;
+	mathOperations?: Array<IMathOperation>;
+	text?: string;
 }
 
 export interface IStoryFrame {
@@ -24,13 +42,13 @@ export interface IStoryFrame {
 	choices: Array<IStoryFrameChoice>;
 }
 
-export const allowedVarsExpect = ['Строка', 'Число', 'Да/Нет'] as const;
+export type IAllowedVariables = 'Строка' | 'Число' | 'Да/Нет';
 
 export type TStoryStatus = 'draft' | 'review' | 'published';
 
 export interface IStoryVars {
 	name: string | null;
-	expect: (typeof allowedVarsExpect)[number];
+	expect: IAllowedVariables;
 	value: string | null;
 }
 

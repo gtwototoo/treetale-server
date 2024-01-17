@@ -1,12 +1,13 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { AUTH_LINKS_CODE_LENGTH, COOKIE_OPTIONS } from '../constants.js';
 import { authLinksModel, usersModel } from '../models/index.js';
-import { SignInSchema, SignUpSchema } from '../schemas/user.js';
+import { signInSchema, signUpSchema } from '../schemas/session.js';
 
 import ms from 'ms';
 import { nanoid } from 'nanoid';
 import { randomUUID } from 'node:crypto';
 import nodemailer from 'nodemailer';
+import type { ValidationError } from 'yup';
 import { useUser } from '../hooks.js';
 import { throwError } from '../utils/error.js';
 import authHtml from './auth-html.js';
@@ -32,10 +33,10 @@ async function signInHandler(
 		return throwError(reply, 401);
 	}
 
-	const { error } = SignInSchema.validate(request.body);
-
-	if (error) {
-		return throwError(reply, 400, error.message);
+	try {
+		await signInSchema.validate(request.query);
+	} catch (error) {
+		return throwError(reply, 400, (error as ValidationError).errors[0]);
 	}
 
 	const value = request.body.value.toLowerCase().trim();
@@ -138,10 +139,10 @@ async function signUpHandler(
 		return throwError(reply, 401);
 	}
 
-	const { error } = SignUpSchema.validate(request.body);
-
-	if (error) {
-		return throwError(reply, 400, error.message);
+	try {
+		await signUpSchema.validate(request.query);
+	} catch (error) {
+		return throwError(reply, 400, (error as ValidationError).errors[0]);
 	}
 
 	const { name, code } = request.body;

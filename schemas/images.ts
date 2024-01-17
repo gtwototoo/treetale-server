@@ -1,19 +1,9 @@
-import Joi from 'joi';
+import { number, object, string } from 'yup';
 
-export const allowedFolders = ['avatars', 'frames', 'stories'] as const;
+export type TAllowedFolders = 'avatars' | 'frames' | 'stories';
 
-export const UploadSchema = Joi.object({
-	folder: Joi.string()
-		.valid(...allowedFolders)
-		.required(),
-	storyId: Joi.number().integer(),
-	frameId: Joi.number().integer(),
-}).required();
-
-export const DeleteSchema = Joi.object({
-	folder: Joi.string()
-		.valid(...allowedFolders)
-		.required(),
-	storyId: Joi.number().integer(),
-	frameId: Joi.number().integer(),
+export const imageSchema = object({
+	folder: string<TAllowedFolders>().required(),
+	storyId: number().integer(),
+	frameId: number().integer(),
 }).required();

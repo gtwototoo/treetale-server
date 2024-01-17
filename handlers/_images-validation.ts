@@ -1,12 +1,12 @@
-import type { IQueryStory, TFolderName } from './s3.js';
-
 import type { FastifyReply } from 'fastify';
 import { storiesModel } from '../models/index.js';
+import type { TAllowedFolders } from '../schemas/images.js';
 import { throwError } from '../utils/error.js';
+import type { IQueryStory } from './s3.js';
 
 export async function validateSA(
 	upload: boolean,
-	folder: TFolderName,
+	folder: TAllowedFolders,
 	{ storyId, frameId }: IQueryStory,
 	reply: FastifyReply,
 ) {

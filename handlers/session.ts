@@ -2,8 +2,9 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { authLinksModel, usersModel } from '../models/index.js';
 
 import { randomUUID } from 'node:crypto';
+import type { ValidationError } from 'yup';
 import { useUser } from '../hooks.js';
-import { ReuseSessionSchema } from '../schemas/user.js';
+import { reuseSessionSchema } from '../schemas/session.js';
 import { throwError } from '../utils/error.js';
 
 interface IUseSession {
@@ -29,10 +30,10 @@ async function useSessionHandler(
 		return throwError(reply, 401);
 	}
 
-	const { error } = ReuseSessionSchema.validate(request.body);
-
-	if (error) {
-		return throwError(reply, 400, error.message);
+	try {
+		await reuseSessionSchema.validate(request.query);
+	} catch (error) {
+		return throwError(reply, 400, (error as ValidationError).errors[0]);
 	}
 
 	const { code } = request.body;

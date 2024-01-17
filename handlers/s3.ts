@@ -1,18 +1,13 @@
-import {
-	DeleteSchema,
-	UploadSchema,
-	allowedFolders,
-} from '../schemas/images.js';
-import type { FastifyReply, FastifyRequest } from 'fastify';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import type { FastifyReply, FastifyRequest } from 'fastify';
+import { imageSchema, type TAllowedFolders } from '../schemas/images.js';
 
 import FormData from 'form-data';
+import type { ValidationError } from 'yup';
+import { useUser } from '../hooks.js';
 import { storiesModel } from '../models/index.js';
 import { throwError } from '../utils/error.js';
-import { useUser } from '../hooks.js';
 import { validateSA } from './_images-validation.js';
-
-export type TFolderName = (typeof allowedFolders)[number];
 
 const S3 = new S3Client({
 	region: 'auto',
@@ -38,7 +33,7 @@ const S3 = new S3Client({
 
 async function uploadPhoto(
 	photoBuffer: Buffer,
-	folderName: TFolderName,
+	folderName: TAllowedFolders,
 	fileName: string,
 	contentType: string,
 ) {
@@ -66,7 +61,7 @@ export interface IQueryStory {
 async function uploadImageHandler(
 	request: FastifyRequest<{
 		Querystring: {
-			folder: TFolderName;
+			folder: TAllowedFolders;
 		} & IQueryStory;
 	}>,
 	reply: FastifyReply,
@@ -79,9 +74,11 @@ async function uploadImageHandler(
 
 	if (!file) return throwError(reply, 400);
 
-	const { error } = UploadSchema.validate(request.query);
-
-	if (error) return throwError(reply, 400, error.message);
+	try {
+		await imageSchema.validate(request.query);
+	} catch (error) {
+		return throwError(reply, 400, (error as ValidationError).errors[0]);
+	}
 
 	const buffer = await file.toBuffer();
 
@@ -95,7 +92,7 @@ async function uploadImageHandler(
 
 	const { folder, storyId, frameId } = request.query;
 
-	const fileNames: Record<TFolderName, string> = {
+	const fileNames: Record<TAllowedFolders, string> = {
 		avatars: `${user.userId}`,
 		stories: `${storyId}`,
 		frames: `${storyId}:${frameId}`,
@@ -162,7 +159,7 @@ async function uploadImageHandler(
 async function deleteImageHandler(
 	request: FastifyRequest<{
 		Body: {
-			folder: TFolderName;
+			folder: TAllowedFolders;
 		} & IQueryStory;
 	}>,
 	reply: FastifyReply,
@@ -171,9 +168,11 @@ async function deleteImageHandler(
 
 	if (!user) return throwError(reply, 401);
 
-	const { error } = DeleteSchema.validate(request.body);
-
-	if (error) return throwError(reply, 400, error.message);
+	try {
+		await imageSchema.validate(request.query);
+	} catch (error) {
+		return throwError(reply, 400, (error as ValidationError).errors[0]);
+	}
 
 	const { folder, storyId, frameId } = request.body;
 

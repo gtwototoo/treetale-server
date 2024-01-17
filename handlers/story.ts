@@ -4,7 +4,7 @@ import createDOMPurify from 'dompurify';
 import { JSDOM } from 'jsdom';
 
 import { detailedDiff } from 'deep-object-diff';
-import type { ObjectSchema } from 'joi';
+import type { ValidationError } from 'yup';
 import {
 	DEFAULT_COLOR,
 	STORIES_MAX_DRAFTS,
@@ -21,13 +21,13 @@ import {
 	type TGenre,
 	type TStoryStatus,
 } from '../models/index.js';
+import { notesSchema } from '../schemas/notes.js';
 import {
 	EditAreaSchema,
 	EditInformationPublishSchema,
 	EditInformationSchema,
-	EditNotesSchema,
-	EditVarsSchema,
 } from '../schemas/story.js';
+import { variablesSchema } from '../schemas/variables.js';
 import { contrastText, type TRGB } from '../utils/contrast.js';
 import { throwError } from '../utils/error.js';
 import { loadUsers } from '../utils/load-users.js';
@@ -117,17 +117,24 @@ async function createHandler(request: FastifyRequest, reply: FastifyReply) {
 	});
 }
 
+interface ISectionSchemas {
+	info: typeof EditInformationSchema;
+	vars: typeof variablesSchema;
+	area: typeof EditAreaSchema;
+	notes: typeof notesSchema;
+}
+
 async function editHandler(
 	request: FastifyRequest<IEdit>,
 	reply: FastifyReply,
 ) {
 	const { section } = request.params;
 
-	const schemas: Record<IEditSection, ObjectSchema> = {
+	const schemas: ISectionSchemas = {
 		info: EditInformationSchema,
-		vars: EditVarsSchema,
+		vars: variablesSchema,
 		area: EditAreaSchema,
-		notes: EditNotesSchema,
+		notes: notesSchema,
 	};
 
 	const schema = schemas[section];
@@ -136,10 +143,10 @@ async function editHandler(
 		return throwError(reply, 400, 'Схема не найдена');
 	}
 
-	const { error } = schema.validate(request.body);
-
-	if (error) {
-		return throwError(reply, 400, error.message);
+	try {
+		await EditInformationPublishSchema.validate(request.body);
+	} catch (error) {
+		return throwError(reply, 400, (error as ValidationError).errors[0]);
 	}
 
 	const story = await useStory(request);
@@ -361,17 +368,17 @@ async function reviewRequestHandler(
 	const { title, description, genre, imageUrl, tags, color } =
 		story.toObject();
 
-	const { error } = EditInformationPublishSchema.validate({
-		title,
-		description,
-		genre,
-		imageUrl,
-		tags,
-		color,
-	});
-
-	if (error) {
-		return throwError(reply, 400, error.message);
+	try {
+		await EditInformationPublishSchema.validate({
+			title,
+			description,
+			genre,
+			imageUrl,
+			tags,
+			color,
+		});
+	} catch (error) {
+		return throwError(reply, 400, (error as ValidationError).errors[0]);
 	}
 
 	story.status = story.status === 'draft' ? 'review' : 'draft';

@@ -20,7 +20,6 @@ export async function useUser(request: FastifyRequest) {
 			sessionId: value,
 		})
 		.select({
-			_id: 0,
 			sessionId: 0,
 		});
 

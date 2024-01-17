@@ -6,6 +6,7 @@ import type {
 import {
 	auth,
 	images,
+	main,
 	progress,
 	session,
 	story,
@@ -31,15 +32,16 @@ export function routes(
 	fastify.get('/user/get/:name', user.getHandler);
 	fastify.get('/user/stories/:type', user.storiesHandler);
 	fastify.get('/user/stats/:name', user.statsHandler);
+
 	/* session */
 
 	/* auth */
-
 	fastify.post('/sign-in', auth.signInHandler);
 	fastify.post('/sign-up', auth.signUpHandler);
 	fastify.post('/sign-out', auth.signOutHandler);
-
 	/* auth */
+
+	fastify.get('/main', main.getHandler);
 
 	/* images */
 
@@ -63,6 +65,7 @@ export function routes(
 	/* story */
 
 	fastify.post('/progress/:id', progress.updateOrCreateHandler);
+	fastify.get('/progress/:id', progress.getHandler);
 
 	done();
 }

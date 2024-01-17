@@ -1,5 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
+import type { ValidationError } from 'yup';
 import { USER_WITHOUT_WORKSPACE } from '../constants.js';
 import { useUser } from '../hooks.js';
 import {
@@ -9,7 +10,7 @@ import {
 	type IUser,
 } from '../models/index.js';
 import { progressModel } from '../models/progresses.js';
-import { UpdateSchema } from '../schemas/user.js';
+import { updateUserSchema } from '../schemas/user.js';
 import type { TRGB } from '../utils/contrast.js';
 import { throwError } from '../utils/error.js';
 import { loadUsers } from '../utils/load-users.js';
@@ -273,10 +274,10 @@ async function updateHandler(
 		return throwError(reply, 401);
 	}
 
-	const { error } = UpdateSchema.validate(request.body);
-
-	if (error) {
-		return throwError(reply, 400, error.message);
+	try {
+		await updateUserSchema.validate(request.query);
+	} catch (error) {
+		return throwError(reply, 400, (error as ValidationError).errors[0]);
 	}
 
 	const { name, description, color } = request.body;

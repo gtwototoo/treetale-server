@@ -1,5 +1,5 @@
-import Joi from 'joi';
+import { number, object } from 'yup';
 
-export const ProgressSchema = Joi.object({
-	choiceId: Joi.number().integer().required(),
-});
+export const progressSchema = object({
+	choiceId: number().integer().required(),
+}).required();
