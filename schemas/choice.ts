@@ -27,6 +27,6 @@ export const choiceSchema: ObjectSchema<IStoryFrameChoice> = object({
 			}),
 		)
 		.optional(),
-	frameId: number().integer().optional(),
-	text: string().max(TEXT_MAX_LENGTH).optional(),
+	frameId: number().integer().nullable().optional(),
+	text: string().max(TEXT_MAX_LENGTH).nullable().optional(),
 });

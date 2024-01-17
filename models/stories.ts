@@ -25,16 +25,16 @@ export interface IMathOperation extends IOperation {
 
 export interface IStoryFrameChoice {
 	choiceId: number;
-	frameId?: number;
+	frameId?: number | null;
 	logicOperations?: Array<ILogicOperation>;
 	mathOperations?: Array<IMathOperation>;
-	text?: string;
+	text?: string | null;
 }
 
 export interface IStoryFrame {
 	frameId: number;
 	imageUrl: string | null;
-	title: string | null;
+	title?: string | null;
 	text: string | null;
 	x: number;
 	y: number;
@@ -293,3 +293,210 @@ export const storiesModel = mongoose.model<IStorySchema>(
 		},
 	}),
 );
+
+// export const storiesModel = mongoose.model<IStorySchema>(
+// 	'stories',
+// 	new mongoose.Schema<IStorySchema>({
+// 		storyId: {
+// 			type: Number,
+// 			required: true,
+// 		},
+// 		userId: {
+// 			type: Number,
+// 			required: true,
+// 		},
+// 		version: {
+// 			type: String,
+// 			default: '1.0',
+// 		},
+// 		status: {
+// 			type: String,
+// 			default: 'draft',
+// 		},
+// 		info: {
+// 			imageUrl: {
+// 				type: String,
+// 				default: null,
+// 			},
+// 			title: {
+// 				type: String,
+// 				default: null,
+// 			},
+// 			description: {
+// 				type: String,
+// 				default: null,
+// 			},
+// 			tags: {
+// 				type: [
+// 					{
+// 						_id: false,
+// 						type: String,
+// 						required: true,
+// 					},
+// 				],
+// 			},
+// 			color: {
+// 				type: [
+// 					{
+// 						_id: false,
+// 						type: Number,
+// 						required: true,
+// 					},
+// 				],
+// 				default: DEFAULT_COLOR,
+// 			},
+// 			genre: {
+// 				type: String,
+// 				default: 'adventure',
+// 			},
+// 		}
+// 		darkTheme: {
+// 			type: Boolean,
+// 		},
+// 		notes: [
+// 			{
+// 				_id: false,
+// 				text: {
+// 					type: String,
+// 					default: null,
+// 				},
+// 				tags: {
+// 					type: [
+// 						{
+// 							_id: false,
+// 							type: String,
+// 							required: true,
+// 						},
+// 					],
+// 					default: [],
+// 				},
+// 			},
+// 		],
+// 		vars: [
+// 			{
+// 				_id: false,
+// 				name: {
+// 					type: String,
+// 					default: null,
+// 				},
+// 				expect: {
+// 					type: String,
+// 					required: true,
+// 				},
+// 				value: {
+// 					type: String,
+// 					default: null,
+// 				},
+// 			},
+// 		],
+// 		frames: [
+// 			{
+// 				_id: false,
+// 				frameId: {
+// 					type: Number,
+// 					required: true,
+// 				},
+// 				imageUrl: {
+// 					type: String,
+// 					default: null,
+// 				},
+// 				title: {
+// 					type: String,
+// 					default: null,
+// 				},
+// 				text: {
+// 					type: String,
+// 					default: null,
+// 				},
+// 				x: {
+// 					type: Number,
+// 					default: 0,
+// 				},
+// 				y: {
+// 					type: Number,
+// 					default: 0,
+// 				},
+// 				hidden: {
+// 					type: Boolean,
+// 					default: false,
+// 				},
+// 				choices: [
+// 					{
+// 						_id: false,
+// 						choiceId: {
+// 							type: Number,
+// 							required: true,
+// 						},
+// 						logicOperations: [
+// 							{
+// 								_id: false,
+// 								variable: {
+// 									type: String,
+// 									default: null,
+// 								},
+// 								value: {
+// 									type: String,
+// 									default: null,
+// 								},
+// 								symbol: {
+// 									type: String,
+// 									default: null,
+// 								},
+// 							},
+// 						],
+// 						mathOperations: [
+// 							{
+// 								_id: false,
+// 								variable: {
+// 									type: String,
+// 									default: null,
+// 								},
+// 								value: {
+// 									type: String,
+// 									default: null,
+// 								},
+// 								symbol: {
+// 									type: String,
+// 									default: null,
+// 								},
+// 							},
+// 						],
+// 						frameId: {
+// 							type: Number,
+// 							default: null,
+// 						},
+// 						text: {
+// 							type: String,
+// 							default: null,
+// 						},
+// 					},
+// 				],
+// 			},
+// 		],
+// 		offset: {
+// 			x: {
+// 				type: Number,
+// 				default: 0,
+// 			},
+// 			y: {
+// 				type: Number,
+// 				default: 0,
+// 			},
+// 		},
+// 		zoom: {
+// 			type: Number,
+// 			default: 100,
+// 		},
+// 		likes: [
+// 			{
+// 				_id: false,
+// 				type: Number,
+// 				required: true,
+// 			},
+// 		],
+// 		created: {
+// 			type: Number,
+// 			default: Date.now,
+// 		},
+// 	}),
+// );

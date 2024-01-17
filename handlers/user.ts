@@ -29,7 +29,7 @@ interface IParamName {
 	};
 }
 
-interface IUpdate {
+interface IBodyUpdate {
 	Body: {
 		name: string;
 		description: string | null;
@@ -265,7 +265,7 @@ async function storiesHandler(
 }
 
 async function updateHandler(
-	request: FastifyRequest<IUpdate>,
+	request: FastifyRequest<IBodyUpdate>,
 	reply: FastifyReply,
 ) {
 	const user = await useUser(request);
@@ -275,7 +275,7 @@ async function updateHandler(
 	}
 
 	try {
-		await updateUserSchema.validate(request.query);
+		await updateUserSchema.validate(request.body);
 	} catch (error) {
 		return throwError(reply, 400, (error as ValidationError).errors[0]);
 	}

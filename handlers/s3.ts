@@ -169,7 +169,7 @@ async function deleteImageHandler(
 	if (!user) return throwError(reply, 401);
 
 	try {
-		await imageSchema.validate(request.query);
+		await imageSchema.validate(request.body);
 	} catch (error) {
 		return throwError(reply, 400, (error as ValidationError).errors[0]);
 	}

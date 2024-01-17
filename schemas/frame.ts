@@ -15,7 +15,7 @@ export const frameSchema: ObjectSchema<IStoryFrame> = object({
 		.min(TITLE_MIN_LENGTH)
 		.max(TITLE_MAX_LENGTH)
 		.nullable()
-		.required(),
+		.optional(),
 	text: string().max(TEXT_MAX_LENGTH).nullable().required(),
 	x: number().required(),
 	y: number().required(),

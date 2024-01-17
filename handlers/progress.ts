@@ -40,7 +40,7 @@ async function updateOrCreateHandler(
 	}
 
 	try {
-		await progressSchema.validate(request.query);
+		await progressSchema.validate(request.body);
 	} catch (error) {
 		return throwError(reply, 400, (error as ValidationError).errors[0]);
 	}

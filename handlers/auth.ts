@@ -12,13 +12,13 @@ import { useUser } from '../hooks.js';
 import { throwError } from '../utils/error.js';
 import authHtml from './auth-html.js';
 
-interface ISignIn {
+interface IBodySignIn {
 	Body: {
 		value: string;
 	};
 }
 
-interface ISignUp {
+interface IBodySignUp {
 	Body: {
 		name: string;
 		code: string;
@@ -26,7 +26,7 @@ interface ISignUp {
 }
 
 async function signInHandler(
-	request: FastifyRequest<ISignIn>,
+	request: FastifyRequest<IBodySignIn>,
 	reply: FastifyReply,
 ) {
 	if (await useUser(request)) {
@@ -34,7 +34,7 @@ async function signInHandler(
 	}
 
 	try {
-		await signInSchema.validate(request.query);
+		await signInSchema.validate(request.body);
 	} catch (error) {
 		return throwError(reply, 400, (error as ValidationError).errors[0]);
 	}
@@ -132,7 +132,7 @@ async function signInHandler(
 }
 
 async function signUpHandler(
-	request: FastifyRequest<ISignUp>,
+	request: FastifyRequest<IBodySignUp>,
 	reply: FastifyReply,
 ) {
 	if (await useUser(request)) {
@@ -140,7 +140,7 @@ async function signUpHandler(
 	}
 
 	try {
-		await signUpSchema.validate(request.query);
+		await signUpSchema.validate(request.body);
 	} catch (error) {
 		return throwError(reply, 400, (error as ValidationError).errors[0]);
 	}

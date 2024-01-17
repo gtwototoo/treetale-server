@@ -7,7 +7,7 @@ import { useUser } from '../hooks.js';
 import { reuseSessionSchema } from '../schemas/session.js';
 import { throwError } from '../utils/error.js';
 
-interface IUseSession {
+interface IBodyCode {
 	Body: {
 		code: string;
 	};
@@ -23,7 +23,7 @@ async function getSessionHandler(request: FastifyRequest, reply: FastifyReply) {
 }
 
 async function useSessionHandler(
-	request: FastifyRequest<IUseSession>,
+	request: FastifyRequest<IBodyCode>,
 	reply: FastifyReply,
 ) {
 	if (await useUser(request)) {
@@ -31,7 +31,7 @@ async function useSessionHandler(
 	}
 
 	try {
-		await reuseSessionSchema.validate(request.query);
+		await reuseSessionSchema.validate(request.body);
 	} catch (error) {
 		return throwError(reply, 400, (error as ValidationError).errors[0]);
 	}

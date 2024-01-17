@@ -107,6 +107,7 @@ async function createHandler(request: FastifyRequest, reply: FastifyReply) {
 		frames: [
 			{
 				frameId: 1,
+				title: 'Начало',
 			},
 		],
 	});
@@ -144,7 +145,7 @@ async function editHandler(
 	}
 
 	try {
-		await EditInformationPublishSchema.validate(request.body);
+		await schema.validate(request.body);
 	} catch (error) {
 		return throwError(reply, 400, (error as ValidationError).errors[0]);
 	}
@@ -390,6 +391,30 @@ async function reviewRequestHandler(
 	});
 }
 
+async function getHandler(
+	request: FastifyRequest<IParamId>,
+	reply: FastifyReply,
+) {
+	const user = await useUser(request);
+
+	if (!user) {
+		return throwError(reply, 401);
+	}
+
+	const story = await useStory(request);
+
+	if (!story) {
+		return throwError(reply, 404, 'История не найдена');
+	}
+
+	const { frames, ...info } = story.toObject();
+
+	return {
+		frames,
+		info,
+	};
+}
+
 interface IFilter {
 	title?: { $regex: string; $options: string };
 	status: TStoryStatus;
@@ -438,4 +463,5 @@ export const story = {
 	searchHandler,
 	reviewRequestHandler,
 	publishHandler,
+	getHandler,
 };
