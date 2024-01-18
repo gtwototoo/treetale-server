@@ -1,29 +1,31 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { useStory, useUser } from '../hooks.js';
+import { useUser } from '../hooks.js';
 
 import type { ValidationError } from 'yup';
+import { USER_PUBLIC } from '../constants.js';
 import {
 	progressModel,
 	type IProgress,
 	type IProgressData,
 } from '../models/progresses.js';
 import {
+	storiesModel,
 	type IStoryFrame,
-	type IStoryFrameChoice,
+	type IStoryFramePublic,
 	type IStorySchema,
 } from '../models/stories.js';
-import { usersModel } from '../models/users.js';
+import { usersModel, type IUserPublic } from '../models/users.js';
 import { progressSchema } from '../schemas/progress.js';
 import { throwError } from '../utils/error.js';
 import { getChoiceFromId, getFrameFromId } from '../utils/index.js';
 
-interface IParamId {
+interface IParamsStoryId {
 	Params: {
-		id: string;
+		storyId: string;
 	};
 }
 
-interface IUpdateOrCreate extends IParamId {
+interface IUpdateOrCreate extends IParamsStoryId {
 	Body: {
 		choiceId: number;
 	};
@@ -33,6 +35,7 @@ async function updateOrCreateHandler(
 	request: FastifyRequest<IUpdateOrCreate>,
 	reply: FastifyReply,
 ) {
+	const { storyId } = request.params;
 	const user = await useUser(request);
 
 	if (!user) {
@@ -47,7 +50,9 @@ async function updateOrCreateHandler(
 
 	const { choiceId } = request.body;
 
-	const story = await useStory(request);
+	const story = await storiesModel.findOne({
+		storyId,
+	});
 
 	if (!story) {
 		return throwError(reply, 404, 'История не найдена');
@@ -118,13 +123,6 @@ async function updateOrCreateHandler(
 	});
 }
 
-interface IAvailableFrame {
-	frameId: number;
-	text: string | null;
-	choices: Array<IStoryFrameChoice>;
-	imageUrl: string | null;
-}
-
 const availableFrames = (
 	frames: Array<IStoryFrame>,
 	progressStages: Array<IProgress>,
@@ -136,7 +134,7 @@ const availableFrames = (
 	}
 
 	const { frameId, text, choices, imageUrl } = frame;
-	const available: Array<IAvailableFrame> = [
+	const available: Array<IStoryFramePublic> = [
 		{ frameId, text, choices, imageUrl },
 	];
 
@@ -164,29 +162,39 @@ const readingInfo = async (
 ) => {
 	const { frames, ...info } = story;
 
-	const author = await usersModel
+	const author: IUserPublic | null = await usersModel
 		.findOne({
 			userId: story.userId,
 		})
-		.select({
-			_id: 0,
-			sessionId: 0,
-		})
+		.select(USER_PUBLIC)
 		.lean();
 
 	return {
-		story: { ...info, author },
+		author,
+		story: info,
 		frames: availableFrames(frames, progressStages),
 		progress: progressStages,
 	};
 };
 
 async function getHandler(
-	request: FastifyRequest<IParamId>,
+	request: FastifyRequest<IParamsStoryId>,
 	reply: FastifyReply,
 ) {
+	const { storyId } = request.params;
 	const user = await useUser(request);
-	const story = await useStory(request); // тут должен быть еще published!!!
+	const story = await storiesModel
+		.findOne({
+			storyId,
+			status: 'published',
+		})
+		.select({
+			_id: 0,
+			zoom: 0,
+			offset: 0,
+			notes: 0,
+		})
+		.lean();
 
 	if (!story) {
 		return throwError(reply, 404, 'История не найдена');
@@ -206,7 +214,7 @@ async function getHandler(
 			.lean();
 	}
 
-	return await readingInfo(story.toObject(), progress?.choices || []);
+	return await readingInfo(story, progress?.choices || []);
 }
 
 export const progress = {

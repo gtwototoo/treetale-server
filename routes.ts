@@ -18,55 +18,37 @@ export function routes(
 	_: FastifyServerOptions,
 	done: (err?: FastifyError) => void,
 ) {
-	/* session */
+	fastify.post('/users/:userId/subscribe', user.subscribeHandler);
+	fastify.post('/users/:userId/unsubscribe', user.unsubscribeHandler);
+	fastify.get('/users/:name/stories', user.getHandler);
+	fastify.get('/users/:name/stats', user.statsHandler);
 
-	fastify.get('/session', session.getSessionHandler);
-	fastify.post('/session', session.useSessionHandler);
+	fastify.post('/me/update', user.updateHandler);
+	fastify.post('/me/session', session.useSessionHandler);
+	fastify.get('/me/stats', user.statsHandler);
+	fastify.get('/me/stories', user.storiesHandler);
+	fastify.get('/me/session', session.getSessionHandler);
 
-	// updates
-	fastify.post('/user/update', user.updateHandler);
-
-	// subscribes
-	fastify.post('/user/subscribe/:id', user.subscribeHandler);
-	fastify.post('/user/unsubscribe/:id', user.unsubscribeHandler);
-	fastify.get('/user/get/:name', user.getHandler);
-	fastify.get('/user/stories/:type', user.storiesHandler);
-	fastify.get('/user/stats/:name', user.statsHandler);
-
-	/* session */
-
-	/* auth */
 	fastify.post('/sign-in', auth.signInHandler);
 	fastify.post('/sign-up', auth.signUpHandler);
 	fastify.post('/sign-out', auth.signOutHandler);
-	/* auth */
 
 	fastify.get('/main', main.getHandler);
-
-	/* images */
 
 	fastify.post('/images', images.uploadImageHandler);
 	fastify.delete('/images', images.deleteImageHandler);
 
-	/* images */
+	fastify.post('/stories/:storyId/update', story.editHandler);
+	fastify.delete('/stories/:storyId', story.deleteHandler);
+	fastify.get('/stories/:storyId', story.getHandler);
+	fastify.get('/stories/search', story.searchHandler);
+	fastify.put('/stories/:storyId/like', story.likeHandler);
+	fastify.put('/stories/:storyId/review', story.reviewRequestHandler);
+	fastify.put('/stories/:storyId/publish', story.publishHandler);
+	fastify.put('/stories/create', story.createHandler);
 
-	/* story */
-
-	fastify.put('/story/create', story.createHandler);
-	fastify.post('/story/:id/edit/:section', story.editHandler);
-	fastify.delete('/story/:id', story.deleteHandler);
-	fastify.get('/story/:id', story.getHandler);
-	fastify.post('/story/review/:id', story.reviewRequestHandler);
-	fastify.post('/story/publish/:id', story.publishHandler);
-	fastify.get('/story/search/', story.searchHandler);
-
-	// updates
-	fastify.put('/story/:id/like', story.likeHandler);
-
-	/* story */
-
-	fastify.post('/progress/:id', progress.updateOrCreateHandler);
-	fastify.get('/progress/:id', progress.getHandler);
+	fastify.post('/progress/:storyId', progress.updateOrCreateHandler);
+	fastify.get('/progress/:storyId', progress.getHandler);
 
 	done();
 }

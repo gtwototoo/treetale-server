@@ -7,11 +7,20 @@ export const UPLOAD_MAX_FILE_SIZE = 20971520; // 20mb
 
 export const DEFAULT_COLOR: TRGB = [254, 215, 170];
 
-export const USER_WITHOUT_WORKSPACE = {
+export const USER_PUBLIC = {
+	_id: 0,
+	sessionId: 0,
+	email: 0,
+	role: 0,
+};
+
+export const STORY_PUBLIC = {
 	_id: 0,
 	zoom: 0,
 	offset: 0,
 	frames: 0,
+	vars: 0,
+	notes: 0,
 };
 
 export const COOKIE_OPTIONS: CookieSerializeOptions = {
@@ -32,13 +41,6 @@ if (isProduction) {
 export const AUTH_LINKS_CODE_LENGTH = 64;
 
 export const STORIES_MAX_DRAFTS = 10;
-
-export const STORY_WITHOUT_WORKSPACE = {
-	_id: 0,
-	zoom: 0,
-	offset: 0,
-	frames: 0,
-};
 
 export const GENRES_LIST = [
 	'horror',

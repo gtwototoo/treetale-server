@@ -66,7 +66,7 @@ async function useSessionHandler(
 	user.sessionId = sessionId;
 
 	await Promise.all([
-		user.save(), //
+		user.save(),
 		authLinksModel.deleteMany({
 			email,
 		}),

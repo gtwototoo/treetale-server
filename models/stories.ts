@@ -23,7 +23,7 @@ export interface IMathOperation extends IOperation {
 	symbol: TMathOperator;
 }
 
-export interface IStoryFrameChoice {
+export interface IFrameChoice {
 	choiceId: number;
 	frameId?: number | null;
 	logicOperations?: Array<ILogicOperation>;
@@ -31,15 +31,18 @@ export interface IStoryFrameChoice {
 	text?: string | null;
 }
 
-export interface IStoryFrame {
+export interface IStoryFramePublic {
 	frameId: number;
 	imageUrl: string | null;
-	title?: string | null;
 	text: string | null;
+	choices: Array<IFrameChoice>;
+}
+
+export interface IStoryFrame extends IStoryFramePublic {
+	title?: string | null;
 	x: number;
 	y: number;
 	hidden: boolean;
-	choices: Array<IStoryFrameChoice>;
 }
 
 export type IAllowedVariables = 'Строка' | 'Число' | 'Да/Нет';

@@ -8,9 +8,9 @@ import type { ValidationError } from 'yup';
 import {
 	DEFAULT_COLOR,
 	STORIES_MAX_DRAFTS,
-	STORY_WITHOUT_WORKSPACE,
+	STORY_PUBLIC,
 } from '../constants.js';
-import { useStory, useUser } from '../hooks.js';
+import { useUser } from '../hooks.js';
 import {
 	deleteImagesModel,
 	storiesModel,
@@ -57,24 +57,16 @@ interface IEditArea {
 	zoom: number;
 }
 
-interface IEdit {
-	Params: {
-		id: string;
+interface IEdit extends IParamsStoryId {
+	Querystring: {
 		section: IEditSection;
 	};
 	Body: IEditInformation & IEditVars & IEditArea & IEditNotes;
 }
 
-interface IParamId {
+interface IParamsStoryId {
 	Params: {
-		id: string;
-	};
-}
-
-interface ISearch {
-	Querystring: {
-		row: string;
-		genres: string;
+		storyId: string;
 	};
 }
 
@@ -129,7 +121,8 @@ async function editHandler(
 	request: FastifyRequest<IEdit>,
 	reply: FastifyReply,
 ) {
-	const { section } = request.params;
+	const { section } = request.query;
+	const { storyId } = request.params;
 
 	const schemas: ISectionSchemas = {
 		info: EditInformationSchema,
@@ -150,7 +143,9 @@ async function editHandler(
 		return throwError(reply, 400, (error as ValidationError).errors[0]);
 	}
 
-	const story = await useStory(request);
+	const story = await storiesModel.findOne({
+		storyId,
+	});
 
 	if (!story) {
 		return throwError(reply, 404, 'История не найдена');
@@ -248,16 +243,19 @@ async function editHandler(
 }
 
 async function deleteHandler(
-	request: FastifyRequest<IParamId>,
+	request: FastifyRequest<IParamsStoryId>,
 	reply: FastifyReply,
 ) {
 	const user = await useUser(request);
+	const { storyId } = request.params;
 
 	if (!user) {
 		return throwError(reply, 401);
 	}
 
-	const story = await useStory(request);
+	const story = await storiesModel.findOne({
+		storyId,
+	});
 
 	if (story) {
 		const promises = [];
@@ -291,16 +289,19 @@ async function deleteHandler(
 }
 
 async function likeHandler(
-	request: FastifyRequest<IParamId>,
+	request: FastifyRequest<IParamsStoryId>,
 	reply: FastifyReply,
 ) {
+	const { storyId } = request.params;
 	const user = await useUser(request);
 
 	if (!user) {
 		return throwError(reply, 401);
 	}
 
-	const story = await useStory(request);
+	const story = await storiesModel.findOne({
+		storyId,
+	});
 
 	if (!story) {
 		return throwError(reply, 404, 'История не найдена');
@@ -325,20 +326,20 @@ async function likeHandler(
 }
 
 async function publishHandler(
-	request: FastifyRequest<IParamId>,
+	request: FastifyRequest<IParamsStoryId>,
 	reply: FastifyReply,
 ) {
+	const { storyId } = request.params;
 	const user = await useUser(request);
 
 	if (!user || user.role === 'member') {
 		return throwError(reply, 401);
 	}
 
-	const { id } = request.params;
-
 	await storiesModel.updateOne(
 		{
-			storyId: id,
+			storyId,
+			status: 'review',
 		},
 		{
 			status: 'published',
@@ -351,16 +352,19 @@ async function publishHandler(
 }
 
 async function reviewRequestHandler(
-	request: FastifyRequest<IParamId>,
+	request: FastifyRequest<IParamsStoryId>,
 	reply: FastifyReply,
 ) {
+	const { storyId } = request.params;
 	const user = await useUser(request);
 
 	if (!user) {
 		return throwError(reply, 401);
 	}
 
-	const story = await useStory(request);
+	const story = await storiesModel.findOne({
+		storyId,
+	});
 
 	if (!story) {
 		return throwError(reply, 404, 'История не найдена');
@@ -392,27 +396,27 @@ async function reviewRequestHandler(
 }
 
 async function getHandler(
-	request: FastifyRequest<IParamId>,
+	request: FastifyRequest<IParamsStoryId>,
 	reply: FastifyReply,
 ) {
+	const { storyId } = request.params;
 	const user = await useUser(request);
 
 	if (!user) {
 		return throwError(reply, 401);
 	}
 
-	const story = await useStory(request);
+	const story = await storiesModel
+		.findOne({
+			storyId,
+		})
+		.lean();
 
 	if (!story) {
 		return throwError(reply, 404, 'История не найдена');
 	}
 
-	const { frames, ...info } = story.toObject();
-
-	return {
-		frames,
-		info,
-	};
+	return story;
 }
 
 interface IFilter {
@@ -422,7 +426,12 @@ interface IFilter {
 }
 
 async function searchHandler(
-	request: FastifyRequest<ISearch>,
+	request: FastifyRequest<{
+		Querystring: {
+			row: string;
+			genres: string;
+		};
+	}>,
 	reply: FastifyReply,
 ) {
 	const { row, genres } = request.query;
@@ -439,10 +448,7 @@ async function searchHandler(
 		filter.genre = { $in: genres.split(',') as Array<TGenre> };
 	}
 
-	const stories = await storiesModel
-		.find(filter)
-		.select(STORY_WITHOUT_WORKSPACE)
-		.lean();
+	const stories = await storiesModel.find(filter).select(STORY_PUBLIC).lean();
 
 	if (!stories) {
 		return throwError(reply, 404, 'Запрашиваемые истории не найдены');

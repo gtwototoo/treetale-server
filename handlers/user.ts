@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
 import type { ValidationError } from 'yup';
-import { USER_WITHOUT_WORKSPACE } from '../constants.js';
+import { STORY_PUBLIC, USER_PUBLIC } from '../constants.js';
 import { useUser } from '../hooks.js';
 import {
 	storiesModel,
@@ -17,13 +17,13 @@ import { loadUsers } from '../utils/load-users.js';
 import { collapseValue } from '../utils/number.js';
 import { pluralize } from '../utils/text.js';
 
-interface IParamId {
+interface IParamsUserId {
 	Params: {
-		id: string;
+		userId: string;
 	};
 }
 
-interface IParamName {
+interface IParamsName {
 	Params: {
 		name: string;
 	};
@@ -38,7 +38,7 @@ interface IBodyUpdate {
 }
 
 async function subscribeHandler(
-	request: FastifyRequest<IParamId>,
+	request: FastifyRequest<IParamsUserId>,
 	reply: FastifyReply,
 ) {
 	const user = await useUser(request);
@@ -47,13 +47,13 @@ async function subscribeHandler(
 		return throwError(reply, 401);
 	}
 
-	const id = +request.params.id;
+	const userId = +request.params.userId;
 
-	if (user.subscriptions.includes(id)) {
+	if (user.subscriptions.includes(userId)) {
 		return throwError(reply, 400, 'Вы уже подписаны на этого пользователя');
 	}
 
-	user.subscriptions.push(id);
+	user.subscriptions.push(userId);
 
 	await user.save();
 
@@ -63,7 +63,7 @@ async function subscribeHandler(
 }
 
 async function unsubscribeHandler(
-	request: FastifyRequest<IParamId>,
+	request: FastifyRequest<IParamsUserId>,
 	reply: FastifyReply,
 ) {
 	const user = await useUser(request);
@@ -72,9 +72,8 @@ async function unsubscribeHandler(
 		return throwError(reply, 401);
 	}
 
-	const id = +request.params.id;
-
-	const idKey = user.subscriptions.indexOf(id);
+	const userId = +request.params.userId;
+	const idKey = user.subscriptions.indexOf(userId);
 
 	if (idKey === -1) {
 		return throwError(reply, 400, 'Вы не подписаны на этого пользователя');
@@ -90,7 +89,7 @@ async function unsubscribeHandler(
 }
 
 async function getHandler(
-	request: FastifyRequest<IParamName>,
+	request: FastifyRequest<IParamsName>,
 	reply: FastifyReply,
 ) {
 	const { name } = request.params;
@@ -99,10 +98,7 @@ async function getHandler(
 		.findOne({
 			name,
 		})
-		.select({
-			_id: 0,
-			sessionId: 0,
-		})
+		.select(USER_PUBLIC)
 		.lean();
 
 	if (!user) {
@@ -114,7 +110,7 @@ async function getHandler(
 			userId: user.userId,
 			status: 'published',
 		})
-		.select(USER_WITHOUT_WORKSPACE)
+		.select(STORY_PUBLIC)
 		.lean();
 
 	return {
@@ -123,10 +119,18 @@ async function getHandler(
 	};
 }
 
-const correctMetric = (value: number, names: [string, string, string]) => {
+const correctMetric = (
+	value: number,
+	gen: string,
+	nom: string,
+	plu: string,
+) => {
 	const collapsed = collapseValue(value);
 
-	return [collapsed, pluralize(+(collapsed.match(/\d+/)?.[0] || 0), ...names)];
+	return [
+		collapsed,
+		pluralize(+(collapsed.match(/\d+/)?.[0] || 0), gen, nom, plu),
+	];
 };
 
 const getStatistic = async (user: IUser) => {
@@ -135,7 +139,7 @@ const getStatistic = async (user: IUser) => {
 			.find({
 				userId: user.userId,
 			})
-			.select(USER_WITHOUT_WORKSPACE)
+			.select(STORY_PUBLIC)
 			.lean()) || [];
 
 	const likes = stories.reduce((sum, { likes }) => sum + likes.length, 0);
@@ -146,20 +150,16 @@ const getStatistic = async (user: IUser) => {
 	});
 
 	const metrics: Array<Array<string>> = [
-		correctMetric(likes, ['лайков', 'лайк', 'лайка']),
-		correctMetric(stories.length, ['историй', 'история', 'истории']),
-		correctMetric(subscribersCount, [
-			'подписчиков',
-			'подписчик',
-			'подписчика',
-		]),
+		correctMetric(likes, 'лайков', 'лайк', 'лайка'),
+		correctMetric(stories.length, 'историй', 'история', 'истории'),
+		correctMetric(subscribersCount, 'подписчиков', 'подписчик', 'подписчика'),
 	];
 
 	return metrics;
 };
 
 async function statsHandler(
-	request: FastifyRequest<IParamName>,
+	request: FastifyRequest<IParamsName>,
 	reply: FastifyReply,
 ) {
 	const { name } = request.params;
@@ -171,10 +171,7 @@ async function statsHandler(
 			.findOne({
 				name,
 			})
-			.select({
-				_id: 0,
-				sessionId: 0,
-			})
+			.select(USER_PUBLIC)
 			.lean();
 	} else {
 		user = (await useUser(request))?.toObject() as IUser;
@@ -192,8 +189,8 @@ async function statsHandler(
 
 async function storiesHandler(
 	request: FastifyRequest<{
-		Params: {
-			type: 'liked' | 'viewed' | 'created';
+		Querystring: {
+			type: 'liked' | 'viewed' | 'created' | 'moderated';
 		};
 	}>,
 	reply: FastifyReply,
@@ -204,13 +201,23 @@ async function storiesHandler(
 		return throwError(reply, 401);
 	}
 
-	const { type } = request.params;
-
 	let stories: Array<IStorySchema>;
 	let progresses;
-	let filter;
 
-	switch (type) {
+	switch (request.query.type) {
+		case 'moderated':
+			if (user.role !== 'admin' && user.role !== 'moderator') {
+				return;
+			}
+
+			stories = await storiesModel
+				.find({ status: 'review' })
+				.select(STORY_PUBLIC)
+				.sort({
+					created: 'desc',
+				})
+				.lean();
+			break;
 		case 'liked':
 			stories = await storiesModel
 				.find({
@@ -218,7 +225,7 @@ async function storiesHandler(
 						$in: [user.userId],
 					},
 				})
-				.select(USER_WITHOUT_WORKSPACE)
+				.select(STORY_PUBLIC)
 				.lean();
 			break;
 		case 'viewed':
@@ -237,20 +244,13 @@ async function storiesHandler(
 						$in: progresses.map(({ storyId }) => storyId),
 					},
 				})
-				.select(USER_WITHOUT_WORKSPACE)
+				.select(STORY_PUBLIC)
 				.lean();
 			break;
 		default:
-			filter =
-				user.role === 'admin' || user.role === 'moderator'
-					? {
-							$or: [{ userId: user.userId }, { status: 'review' }],
-					  }
-					: { userId: user.userId };
-
 			stories = await storiesModel
-				.find(filter)
-				.select(USER_WITHOUT_WORKSPACE)
+				.find({ userId: user.userId })
+				.select(STORY_PUBLIC)
 				.sort({
 					created: 'desc',
 				})

@@ -1,13 +1,13 @@
 import { ObjectSchema, array, number, object, string } from 'yup';
 import type {
-	IStoryFrameChoice,
+	IFrameChoice,
 	TComparisonOperator,
 	TMathOperator,
 } from '../models/stories.js';
 
 const TEXT_MAX_LENGTH = 100;
 
-export const choiceSchema: ObjectSchema<IStoryFrameChoice> = object({
+export const choiceSchema: ObjectSchema<IFrameChoice> = object({
 	choiceId: number().integer().required(),
 	mathOperations: array()
 		.of(

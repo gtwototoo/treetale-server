@@ -4,18 +4,20 @@ import type { TRGB } from '../utils/contrast.js';
 
 type IUserRole = 'member' | 'admin' | 'moderator';
 
-export interface IUser {
-	_id: string;
+export interface IUserPublic {
 	userId: number;
-	sessionId: string | null;
-	imageUrl: string | null;
-	email: string;
-	name: string;
-	role: IUserRole;
 	color: TRGB;
 	description: string | null;
 	created: number;
 	subscriptions: Array<number>;
+	name: string;
+	imageUrl: string | null;
+}
+export interface IUser extends IUserPublic {
+	_id: string;
+	sessionId: string | null;
+	email: string;
+	role: IUserRole;
 }
 
 export const usersModel = mongoose.model<IUser>(

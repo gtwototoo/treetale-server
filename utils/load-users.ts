@@ -1,3 +1,4 @@
+import { USER_PUBLIC } from '../constants.js';
 import type { IStorySchema } from '../models/stories.js';
 import { usersModel, type IUser } from '../models/users.js';
 
@@ -9,10 +10,7 @@ export const loadUsers = async (stories: Array<IStorySchema>) => {
 					.findOne({
 						userId: +userId,
 					})
-					.select({
-						sessionId: 0,
-						_id: 0,
-					})
+					.select(USER_PUBLIC)
 					.lean();
 
 				return author ? author : null;

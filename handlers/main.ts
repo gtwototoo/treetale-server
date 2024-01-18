@@ -1,5 +1,5 @@
 import type { FilterQuery } from 'mongoose';
-import { USER_WITHOUT_WORKSPACE } from '../constants.js';
+import { STORY_PUBLIC } from '../constants.js';
 import { storiesModel, type IStorySchema } from '../models/stories.js';
 import { usersModel } from '../models/users.js';
 import { loadUsers } from '../utils/load-users.js';
@@ -18,10 +18,18 @@ interface IReadyCategory extends Omit<ICategory, 'filter'> {
 
 const STORIES_LIMIT = 10;
 
-const correctMetric = (value: number, names: [string, string, string]) => {
+const correctMetric = (
+	value: number,
+	gen: string,
+	nom: string,
+	plu: string,
+) => {
 	const collapsed = collapseValue(value);
 
-	return [collapsed, pluralize(+(collapsed.match(/\d+/)?.[0] || 0), ...names)];
+	return [
+		collapsed,
+		pluralize(+(collapsed.match(/\d+/)?.[0] || 0), gen, nom, plu),
+	];
 };
 
 const getStatistic = async () => {
@@ -44,23 +52,25 @@ const getStatistic = async () => {
 	return [
 		[
 			'users',
-			...correctMetric(totalUsers, ['читателей', 'читатель', 'читателя']),
+			...correctMetric(totalUsers, 'читателей', 'читатель', 'читателя'),
 		],
 		[
 			'likes',
-			...correctMetric(totalStories[0].totalLikes, [
+			...correctMetric(
+				totalStories[0].totalLikes,
 				'лайков',
 				'лайк',
 				'лайка',
-			]),
+			),
 		],
 		[
 			'stories',
-			...correctMetric(totalStories[0].totalStories, [
+			...correctMetric(
+				totalStories[0].totalStories,
 				'историй',
 				'история',
 				'истории',
-			]),
+			),
 		],
 	] as Array<['users' | 'stories' | 'likes', string, string]>;
 };
@@ -96,7 +106,7 @@ async function getHandler() {
 				status: 'published',
 				...filter,
 			})
-			.select(USER_WITHOUT_WORKSPACE)
+			.select(STORY_PUBLIC)
 			.skip(0)
 			.limit(STORIES_LIMIT)
 			.sort({

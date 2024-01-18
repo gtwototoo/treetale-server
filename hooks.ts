@@ -1,4 +1,4 @@
-import { storiesModel, usersModel } from './models/index.js';
+import { usersModel } from './models/index.js';
 
 import type { FastifyRequest } from 'fastify';
 
@@ -24,18 +24,4 @@ export async function useUser(request: FastifyRequest) {
 		});
 
 	return user;
-}
-
-export async function useStory(
-	request: FastifyRequest<{
-		Params: {
-			id: string;
-		};
-	}>,
-) {
-	const story = await storiesModel.findOne({
-		storyId: request.params.id,
-	});
-
-	return story;
 }
