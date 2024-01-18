@@ -6,16 +6,18 @@ export interface IDeleteImages {
 	created: number;
 }
 
+const deleteImagesSchema = new mongoose.Schema<IDeleteImages>({
+	imageUrl: {
+		type: String,
+		required: true,
+	},
+	created: {
+		type: Number,
+		default: Date.now,
+	},
+});
+
 export const deleteImagesModel = mongoose.model<IDeleteImages>(
 	'delete-images',
-	new mongoose.Schema<IDeleteImages>({
-		imageUrl: {
-			type: String,
-			required: true,
-		},
-		created: {
-			type: Number,
-			default: Date.now,
-		},
-	}),
+	deleteImagesSchema,
 );

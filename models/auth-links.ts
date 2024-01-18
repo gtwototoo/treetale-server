@@ -9,24 +9,26 @@ export interface IAuthLinks {
 	created: number;
 }
 
+const authLinksSchema = new mongoose.Schema<IAuthLinks>({
+	email: {
+		type: String,
+		required: true,
+	},
+	code: {
+		type: String,
+		required: true,
+	},
+	expired: {
+		type: Number,
+		default: () => Date.now() + ms('1h'),
+	},
+	created: {
+		type: Number,
+		default: Date.now,
+	},
+});
+
 export const authLinksModel = mongoose.model<IAuthLinks>(
 	'auth-links',
-	new mongoose.Schema<IAuthLinks>({
-		email: {
-			type: String,
-			required: true,
-		},
-		code: {
-			type: String,
-			required: true,
-		},
-		expired: {
-			type: Number,
-			default: () => Date.now() + ms('1h'),
-		},
-		created: {
-			type: Number,
-			default: Date.now,
-		},
-	}),
+	authLinksSchema,
 );

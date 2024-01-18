@@ -34,7 +34,7 @@ export interface IFrameChoice {
 export interface IStoryFramePublic {
 	frameId: number;
 	imageUrl: string | null;
-	text: string | null;
+	text?: string | null;
 	choices: Array<IFrameChoice>;
 }
 
@@ -92,64 +92,65 @@ export type IDocumentStories =
 			}>)
 	| null;
 
-export const storiesModel = mongoose.model<IStorySchema>(
-	'stories',
-	new mongoose.Schema<IStorySchema>({
-		storyId: {
-			type: Number,
-			required: true,
-		},
-		userId: {
-			type: Number,
-			required: true,
-		},
-		version: {
-			type: String,
-			default: '1.0',
-		},
-		imageUrl: {
-			type: String,
-			default: null,
-		},
-		title: {
-			type: String,
-			default: null,
-		},
-		description: {
-			type: String,
-			default: null,
-		},
-		tags: {
-			type: [
-				{
-					_id: false,
-					type: String,
-					required: true,
-				},
-			],
-		},
-		color: {
-			type: [
-				{
-					_id: false,
-					type: Number,
-					required: true,
-				},
-			],
-			default: DEFAULT_COLOR,
-		},
-		status: {
-			type: String,
-			default: 'draft',
-		},
-		genre: {
-			type: String,
-			default: 'adventure',
-		},
-		darkTheme: {
-			type: Boolean,
-		},
-		notes: [
+const storiesSchema = new mongoose.Schema<IStorySchema>({
+	storyId: {
+		type: Number,
+		required: true,
+	},
+	userId: {
+		type: Number,
+		required: true,
+	},
+	version: {
+		type: String,
+		default: '1.0',
+	},
+	imageUrl: {
+		type: String,
+		default: null,
+	},
+	title: {
+		type: String,
+		default: null,
+	},
+	description: {
+		type: String,
+		default: null,
+	},
+	tags: {
+		required: true,
+		type: [
+			{
+				_id: false,
+				type: String,
+				required: true,
+			},
+		],
+	},
+	color: {
+		type: [
+			{
+				_id: false,
+				type: Number,
+				required: true,
+			},
+		],
+		default: DEFAULT_COLOR,
+	},
+	status: {
+		type: String,
+		default: 'draft',
+	},
+	genre: {
+		type: String,
+		default: 'adventure',
+	},
+	darkTheme: {
+		type: Boolean,
+	},
+	notes: {
+		required: true,
+		type: [
 			{
 				_id: false,
 				text: {
@@ -168,108 +169,43 @@ export const storiesModel = mongoose.model<IStorySchema>(
 				},
 			},
 		],
-		vars: [
-			{
-				_id: false,
-				name: {
-					type: String,
-					default: null,
-				},
-				expect: {
-					type: String,
-					required: true,
-				},
-				value: {
-					type: String,
-					default: null,
-				},
+	},
+	vars: [
+		{
+			_id: false,
+			name: {
+				type: String,
+				default: null,
 			},
-		],
-		frames: [
-			{
-				_id: false,
-				frameId: {
-					type: Number,
-					required: true,
-				},
-				imageUrl: {
-					type: String,
-					default: null,
-				},
-				title: {
-					type: String,
-					default: null,
-				},
-				text: {
-					type: String,
-					default: null,
-				},
-				x: {
-					type: Number,
-					default: 0,
-				},
-				y: {
-					type: Number,
-					default: 0,
-				},
-				hidden: {
-					type: Boolean,
-					default: false,
-				},
-				choices: [
-					{
-						_id: false,
-						choiceId: {
-							type: Number,
-							required: true,
-						},
-						logicOperations: [
-							{
-								_id: false,
-								variable: {
-									type: String,
-									default: null,
-								},
-								value: {
-									type: String,
-									default: null,
-								},
-								symbol: {
-									type: String,
-									default: null,
-								},
-							},
-						],
-						mathOperations: [
-							{
-								_id: false,
-								variable: {
-									type: String,
-									default: null,
-								},
-								value: {
-									type: String,
-									default: null,
-								},
-								symbol: {
-									type: String,
-									default: null,
-								},
-							},
-						],
-						frameId: {
-							type: Number,
-							default: null,
-						},
-						text: {
-							type: String,
-							default: null,
-						},
-					},
-				],
+			expect: {
+				type: String,
+				required: true,
 			},
-		],
-		offset: {
+			value: {
+				type: String,
+				default: null,
+			},
+		},
+	],
+	frames: [
+		{
+			_id: false,
+			frameId: {
+				type: Number,
+				required: true,
+			},
+			imageUrl: {
+				type: String,
+				default: null,
+			},
+			title: {
+				type: String,
+				default: null,
+			},
+			text: {
+				type: String,
+				default: null,
+			},
 			x: {
 				type: Number,
 				default: 0,
@@ -278,23 +214,93 @@ export const storiesModel = mongoose.model<IStorySchema>(
 				type: Number,
 				default: 0,
 			},
-		},
-		zoom: {
-			type: Number,
-			default: 100,
-		},
-		likes: [
-			{
-				_id: false,
-				type: Number,
-				required: true,
+			hidden: {
+				type: Boolean,
+				default: false,
 			},
-		],
-		created: {
-			type: Number,
-			default: Date.now,
+			choices: [
+				{
+					_id: false,
+					choiceId: {
+						type: Number,
+						required: true,
+					},
+					logicOperations: [
+						{
+							_id: false,
+							variable: {
+								type: String,
+								default: null,
+							},
+							value: {
+								type: String,
+								default: null,
+							},
+							symbol: {
+								type: String,
+								default: null,
+							},
+						},
+					],
+					mathOperations: [
+						{
+							_id: false,
+							variable: {
+								type: String,
+								default: null,
+							},
+							value: {
+								type: String,
+								default: null,
+							},
+							symbol: {
+								type: String,
+								default: null,
+							},
+						},
+					],
+					frameId: {
+						type: Number,
+						default: null,
+					},
+					text: {
+						type: String,
+						default: null,
+					},
+				},
+			],
 		},
-	}),
+	],
+	offset: {
+		x: {
+			type: Number,
+			default: 0,
+		},
+		y: {
+			type: Number,
+			default: 0,
+		},
+	},
+	zoom: {
+		type: Number,
+		default: 100,
+	},
+	likes: [
+		{
+			_id: false,
+			type: Number,
+			required: true,
+		},
+	],
+	created: {
+		type: Number,
+		default: Date.now,
+	},
+});
+
+export const storiesModel = mongoose.model<IStorySchema>(
+	'stories',
+	storiesSchema,
 );
 
 // export const storiesModel = mongoose.model<IStorySchema>(
