@@ -4,7 +4,7 @@ import { GENRES_LIST } from '../constants.js';
 import { frameSchema } from './frame.js';
 import { colorSchema } from './index.js';
 
-export const EditInformationPublishSchema = object({
+export const editInformationPublishSchema = object({
 	title: string().min(4).max(50),
 	description: string().min(10).max(500),
 	genre: string().oneOf(GENRES_LIST),
@@ -13,7 +13,7 @@ export const EditInformationPublishSchema = object({
 	color: colorSchema,
 }).required();
 
-export const EditInformationSchema = object({
+export const editInformationSchema = object({
 	title: string().nullable().max(50),
 	description: string().nullable().max(500),
 	genre: string().oneOf(GENRES_LIST).nullable(),
@@ -22,7 +22,7 @@ export const EditInformationSchema = object({
 	color: colorSchema,
 }).required();
 
-export const EditAreaSchema = object({
+export const editAreaSchema = object({
 	frames: array().of(frameSchema).required(),
 	offset: object({
 		x: number().required(),

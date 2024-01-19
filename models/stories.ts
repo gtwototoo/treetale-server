@@ -28,18 +28,18 @@ export interface IFrameChoice {
 	frameId?: number | null;
 	logicOperations?: Array<ILogicOperation>;
 	mathOperations?: Array<IMathOperation>;
-	text?: string | null;
+	text: string;
 }
 
 export interface IStoryFramePublic {
 	frameId: number;
 	imageUrl: string | null;
-	text?: string | null;
+	text: string;
 	choices: Array<IFrameChoice>;
 }
 
 export interface IStoryFrame extends IStoryFramePublic {
-	title?: string | null;
+	title: string;
 	x: number;
 	y: number;
 	hidden: boolean;

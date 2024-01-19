@@ -1,9 +1,11 @@
-import { number, object, string } from 'yup';
+import { ObjectSchema, object, string } from 'yup';
+
+import type { IStoryImage } from '../handlers/s3.js';
 
 export type TAllowedFolders = 'avatars' | 'frames' | 'stories';
 
-export const imageSchema = object({
+export const imageSchema: ObjectSchema<IStoryImage> = object({
 	folder: string<TAllowedFolders>().required(),
-	storyId: number().integer(),
-	frameId: number().integer(),
+	storyId: string().optional(),
+	frameId: string().optional(),
 }).required();

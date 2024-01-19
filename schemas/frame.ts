@@ -10,13 +10,9 @@ const CHOICES_MAX_COUNT = 10;
 
 export const frameSchema: ObjectSchema<IStoryFrame> = object({
 	frameId: number().integer().required(),
-	imageUrl: string().nullable().default(''),
-	title: string()
-		.min(TITLE_MIN_LENGTH)
-		.max(TITLE_MAX_LENGTH)
-		.nullable()
-		.optional(),
-	text: string().max(TEXT_MAX_LENGTH).nullable().optional(),
+	imageUrl: string().nullable().default(null),
+	title: string().min(TITLE_MIN_LENGTH).max(TITLE_MAX_LENGTH).required(),
+	text: string().max(TEXT_MAX_LENGTH).default(''),
 	x: number().required(),
 	y: number().required(),
 	hidden: boolean().required(),

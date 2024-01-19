@@ -23,9 +23,9 @@ import {
 } from '../models/index.js';
 import { notesSchema } from '../schemas/notes.js';
 import {
-	EditAreaSchema,
-	EditInformationPublishSchema,
-	EditInformationSchema,
+	editAreaSchema,
+	editInformationPublishSchema,
+	editInformationSchema,
 } from '../schemas/story.js';
 import { variablesSchema } from '../schemas/variables.js';
 import { contrastText, type TRGB } from '../utils/contrast.js';
@@ -92,16 +92,21 @@ async function createHandler(request: FastifyRequest, reply: FastifyReply) {
 	}
 
 	const storyId = (await storiesModel.countDocuments()) + 1;
+	const firstFrame: IStoryFrame = {
+		imageUrl: null,
+		title: 'Начало',
+		frameId: 1,
+		x: 0,
+		y: 0,
+		text: '',
+		hidden: false,
+		choices: [],
+	};
 
 	await storiesModel.create({
 		storyId,
 		userId,
-		frames: [
-			{
-				frameId: 1,
-				title: 'Начало',
-			},
-		],
+		frames: [firstFrame],
 	});
 
 	reply.code(201).send({
@@ -111,9 +116,9 @@ async function createHandler(request: FastifyRequest, reply: FastifyReply) {
 }
 
 interface ISectionSchemas {
-	info: typeof EditInformationSchema;
+	info: typeof editInformationSchema;
 	vars: typeof variablesSchema;
-	area: typeof EditAreaSchema;
+	area: typeof editAreaSchema;
 	notes: typeof notesSchema;
 }
 
@@ -125,9 +130,9 @@ async function editHandler(
 	const { storyId } = request.params;
 
 	const schemas: ISectionSchemas = {
-		info: EditInformationSchema,
+		info: editInformationSchema,
 		vars: variablesSchema,
-		area: EditAreaSchema,
+		area: editAreaSchema,
 		notes: notesSchema,
 	};
 
@@ -374,7 +379,7 @@ async function reviewRequestHandler(
 		story.toObject();
 
 	try {
-		await EditInformationPublishSchema.validate({
+		await editInformationPublishSchema.validate({
 			title,
 			description,
 			genre,

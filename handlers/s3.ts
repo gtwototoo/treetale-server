@@ -9,6 +9,12 @@ import { storiesModel } from '../models/index.js';
 import { throwError } from '../utils/error.js';
 import { validateSA } from './_images-validation.js';
 
+export interface IStoryImage {
+	storyId?: string;
+	frameId?: string;
+	folder: TAllowedFolders;
+}
+
 const S3 = new S3Client({
 	region: 'auto',
 	endpoint: process.env.CLOUDFLARE_S3_ENDPOINT!,
@@ -53,16 +59,9 @@ async function uploadPhoto(
 	return `${process.env.CLOUDFLARE_BUCKET_URL}/${key}`;
 }
 
-export interface IQueryStory {
-	storyId?: string;
-	frameId?: string;
-}
-
 async function uploadImageHandler(
 	request: FastifyRequest<{
-		Querystring: {
-			folder: TAllowedFolders;
-		} & IQueryStory;
+		Querystring: IStoryImage;
 	}>,
 	reply: FastifyReply,
 ) {
@@ -118,10 +117,10 @@ async function uploadImageHandler(
 	if (folder === 'frames' || folder === 'stories') {
 		const story = await validateSA(
 			true,
-			folder,
 			{
 				storyId,
 				frameId,
+				folder,
 			},
 			reply,
 		);
@@ -158,9 +157,7 @@ async function uploadImageHandler(
 
 async function deleteImageHandler(
 	request: FastifyRequest<{
-		Body: {
-			folder: TAllowedFolders;
-		} & IQueryStory;
+		Body: IStoryImage;
 	}>,
 	reply: FastifyReply,
 ) {
@@ -189,11 +186,7 @@ async function deleteImageHandler(
 	if (folder === 'frames' || folder === 'stories') {
 		const story = await validateSA(
 			false,
-			folder,
-			{
-				storyId,
-				frameId,
-			},
+			{ folder, storyId, frameId },
 			reply,
 		);
 

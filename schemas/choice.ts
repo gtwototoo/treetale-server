@@ -28,5 +28,5 @@ export const choiceSchema: ObjectSchema<IFrameChoice> = object({
 		)
 		.optional(),
 	frameId: number().integer().nullable().optional(),
-	text: string().max(TEXT_MAX_LENGTH).nullable().optional(),
+	text: string().max(TEXT_MAX_LENGTH).default(''),
 });
