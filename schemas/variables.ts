@@ -5,7 +5,7 @@ export const variablesSchema = object({
 	vars: array()
 		.of(
 			object({
-				name: string().nullable().max(12),
+				name: string().max(15).nullable(),
 				expect: string<IAllowedVariables>().required(),
 				value: string().nullable().max(32),
 			}),
