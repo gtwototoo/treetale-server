@@ -152,7 +152,7 @@ const getStatistic = async (user: IUser) => {
 	const metrics: Array<Array<string>> = [
 		correctMetric(likes, 'лайков', 'лайк', 'лайка'),
 		correctMetric(stories.length, 'историй', 'история', 'истории'),
-		correctMetric(subscribersCount, 'подписчиков', 'подписчик', 'подписчика'),
+		correctMetric(subscribersCount, 'читателей', 'читатель', 'читателя'),
 	];
 
 	return metrics;
