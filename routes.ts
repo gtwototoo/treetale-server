@@ -5,9 +5,9 @@ import type {
 } from 'fastify';
 import {
 	auth,
-	images,
 	main,
 	progress,
+	s3,
 	session,
 	story,
 	user,
@@ -35,8 +35,8 @@ export function routes(
 
 	fastify.get('/main', main.getHandler);
 
-	fastify.post('/images', images.uploadImageHandler);
-	fastify.delete('/images', images.deleteImageHandler);
+	fastify.post('/files', s3.uploadFileHandler);
+	fastify.delete('/files', s3.deleteFileHandler);
 
 	fastify.post('/stories/:storyId/update', story.editHandler);
 	fastify.delete('/stories/:storyId', story.deleteHandler);

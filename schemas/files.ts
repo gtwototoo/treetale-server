@@ -1,10 +1,10 @@
 import { ObjectSchema, object, string } from 'yup';
-
-import type { IStoryImage } from '../handlers/s3.js';
+import type { IStoryFile, TFileType } from '../handlers/s3.js';
 
 export type TAllowedFolders = 'avatars' | 'frames' | 'stories';
 
-export const imageSchema: ObjectSchema<IStoryImage> = object({
+export const fileSchema: ObjectSchema<IStoryFile> = object({
+	type: string<TFileType>().default('image'),
 	folder: string<TAllowedFolders>().required(),
 	storyId: string().optional(),
 	frameId: string().optional(),

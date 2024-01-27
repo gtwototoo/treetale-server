@@ -34,6 +34,7 @@ export interface IFrameChoice {
 export interface IStoryFramePublic {
 	frameId: number;
 	imageUrl: string | null;
+	soundUrl: string | null;
 	text: string;
 	choices: Array<IFrameChoice>;
 }
@@ -198,13 +199,17 @@ const storiesSchema = new mongoose.Schema<IStorySchema>({
 				type: String,
 				default: null,
 			},
-			title: {
+			soundUrl: {
 				type: String,
 				default: null,
 			},
+			title: {
+				type: String,
+				default: '',
+			},
 			text: {
 				type: String,
-				default: null,
+				default: '',
 			},
 			x: {
 				type: Number,
@@ -265,7 +270,7 @@ const storiesSchema = new mongoose.Schema<IStorySchema>({
 					},
 					text: {
 						type: String,
-						default: null,
+						default: '',
 					},
 				},
 			],

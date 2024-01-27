@@ -133,9 +133,9 @@ const availableFrames = (
 		return [];
 	}
 
-	const { frameId, text, choices, imageUrl } = frame;
+	const { frameId, text, choices, imageUrl, soundUrl } = frame;
 	const available: Array<IStoryFramePublic> = [
-		{ frameId, text, choices, imageUrl },
+		{ frameId, text, choices, imageUrl, soundUrl },
 	];
 
 	for (const stage of progressStages) {
@@ -143,13 +143,14 @@ const availableFrames = (
 
 		if (!frame) continue;
 
-		const { frameId, text, choices, imageUrl } = frame;
+		const { frameId, text, choices, imageUrl, soundUrl } = frame;
 
 		available.push({
 			frameId,
 			text,
 			choices,
 			imageUrl,
+			soundUrl,
 		});
 	}
 

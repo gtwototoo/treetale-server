@@ -1,11 +1,11 @@
 import type { FastifyReply } from 'fastify';
 import { storiesModel } from '../models/index.js';
 import { throwError } from '../utils/error.js';
-import type { IStoryImage } from './s3.js';
+import type { IStoryFile } from './s3.js';
 
 export async function validateSA(
 	upload: boolean,
-	{ storyId, frameId, folder }: IStoryImage,
+	{ storyId, frameId, folder, type }: IStoryFile,
 	reply: FastifyReply,
 ) {
 	const isFrameFolder = folder === 'frames';
@@ -37,11 +37,22 @@ export async function validateSA(
 
 		if (!frame) return throwError(reply, 404, 'Блок не найден');
 
-		if (upload && frame.imageUrl) {
-			reply.send({
-				error: false,
-				imageUrl: frame.imageUrl,
-			});
+		if (
+			upload &&
+			((frame.imageUrl && type === 'image') ||
+				(frame.soundUrl && type === 'sound'))
+		) {
+			if (type === 'image') {
+				reply.send({
+					error: false,
+					imageUrl: frame.imageUrl,
+				});
+			} else {
+				reply.send({
+					error: false,
+					soundUrl: frame.soundUrl,
+				});
+			}
 
 			return;
 		}

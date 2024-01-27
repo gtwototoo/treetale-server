@@ -1,6 +1,6 @@
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { imageSchema, type TAllowedFolders } from '../schemas/images.js';
+import { fileSchema, type TAllowedFolders } from '../schemas/files.js';
 
 import FormData from 'form-data';
 import type { ValidationError } from 'yup';
@@ -9,10 +9,13 @@ import { storiesModel } from '../models/index.js';
 import { throwError } from '../utils/error.js';
 import { validateSA } from './_images-validation.js';
 
-export interface IStoryImage {
+export type TFileType = 'image' | 'sound';
+
+export interface IStoryFile {
 	storyId?: string;
 	frameId?: string;
 	folder: TAllowedFolders;
+	type: TFileType;
 }
 
 const S3 = new S3Client({
@@ -37,20 +40,21 @@ const S3 = new S3Client({
 // 	await S3.send(deleteCommand);
 // }
 
-async function uploadPhoto(
-	photoBuffer: Buffer,
+async function uploadFile(
+	type: TFileType,
+	fileBuffer: Buffer,
 	folderName: TAllowedFolders,
 	fileName: string,
 	contentType: string,
 ) {
 	if (!folderName || !fileName) return;
 
-	const key = `${folderName}/${fileName}`;
+	const key = `${type}/${folderName}/${fileName}`;
 
 	const putCommand = new PutObjectCommand({
 		Bucket: process.env.CLOUDFLARE_BUCKET_NAME!,
 		Key: key,
-		Body: photoBuffer,
+		Body: fileBuffer,
 		ContentType: contentType,
 	});
 
@@ -59,22 +63,21 @@ async function uploadPhoto(
 	return `${process.env.CLOUDFLARE_BUCKET_URL}/${key}`;
 }
 
-async function uploadImageHandler(
+async function uploadFileHandler(
 	request: FastifyRequest<{
-		Querystring: IStoryImage;
+		Querystring: IStoryFile;
 	}>,
 	reply: FastifyReply,
 ) {
+	const { folder, storyId, frameId, type } = request.query;
 	const user = await useUser(request);
-
-	if (!user) return throwError(reply, 401, 'Не авторизован');
-
 	const file = await request.file();
 
+	if (!user) return throwError(reply, 401, 'Не авторизован');
 	if (!file) return throwError(reply, 400);
 
 	try {
-		await imageSchema.validate(request.query);
+		await fileSchema.validate(request.query);
 	} catch (error) {
 		return throwError(reply, 400, (error as ValidationError).errors[0]);
 	}
@@ -85,11 +88,9 @@ async function uploadImageHandler(
 
 	const form = new FormData();
 
-	form.append('image', buffer, {
+	form.append(type, buffer, {
 		knownLength: Buffer.byteLength(buffer),
 	});
-
-	const { folder, storyId, frameId } = request.query;
 
 	const fileNames: Record<TAllowedFolders, string> = {
 		avatars: `${user.userId}`,
@@ -98,18 +99,18 @@ async function uploadImageHandler(
 	};
 
 	const fileName = fileNames[folder];
-
-	const imageUrl = await uploadPhoto(
+	const fileUrl = await uploadFile(
+		type,
 		buffer,
 		folder,
 		`${fileName}-${Date.now()}.${file.filename.split('.').pop()}`,
 		file.mimetype,
 	);
 
-	if (!imageUrl) return throwError(reply, 400);
+	if (!fileUrl) return throwError(reply, 400);
 
 	if (folder === 'avatars') {
-		user.imageUrl = imageUrl;
+		user.imageUrl = fileUrl;
 
 		await user.save();
 	}
@@ -121,43 +122,47 @@ async function uploadImageHandler(
 				storyId,
 				frameId,
 				folder,
+				type,
 			},
 			reply,
 		);
 
-		if (story) {
-			if (folder === 'stories') {
-				story.imageUrl = imageUrl;
+		if (!story) {
+			return throwError(reply, 400, 'История не найдена');
+		}
 
-				await story.save();
-			}
+		if (folder === 'stories') {
+			story.imageUrl = fileUrl;
 
-			if (folder === 'frames' && frameId) {
-				await storiesModel.updateOne(
-					{
-						'frames.frameId': +frameId,
+			await story.save();
+		}
+
+		if (folder === 'frames' && frameId) {
+			const setString =
+				type === 'image' ? 'frames.$.imageUrl' : 'frames.$.soundUrl';
+
+			await storiesModel.updateOne(
+				{
+					'frames.frameId': +frameId,
+				},
+				{
+					$set: {
+						[setString]: fileUrl,
 					},
-					{
-						$set: {
-							'frames.$.imageUrl': imageUrl,
-						},
-					},
-				);
-			}
-		} else {
-			return;
+				},
+			);
 		}
 	}
 
 	reply.send({
 		error: false,
-		imageUrl,
+		fileUrl,
 	});
 }
 
-async function deleteImageHandler(
+async function deleteFileHandler(
 	request: FastifyRequest<{
-		Body: IStoryImage;
+		Body: IStoryFile;
 	}>,
 	reply: FastifyReply,
 ) {
@@ -166,15 +171,15 @@ async function deleteImageHandler(
 	if (!user) return throwError(reply, 401);
 
 	try {
-		await imageSchema.validate(request.body);
+		await fileSchema.validate(request.body);
 	} catch (error) {
 		return throwError(reply, 400, (error as ValidationError).errors[0]);
 	}
 
-	const { folder, storyId, frameId } = request.body;
+	const { folder, storyId, frameId, type } = request.body;
 
 	// await deleteImagesModel.create({
-	// 	imageUrl: id,
+	// 	fileUrl: id,
 	// });
 
 	if (folder === 'avatars') {
@@ -186,31 +191,34 @@ async function deleteImageHandler(
 	if (folder === 'frames' || folder === 'stories') {
 		const story = await validateSA(
 			false,
-			{ folder, storyId, frameId },
+			{ folder, storyId, frameId, type },
 			reply,
 		);
 
-		if (story) {
-			if (folder === 'stories') {
-				story.imageUrl = null;
+		if (!story) {
+			return throwError(reply, 400, 'История не найдена');
+		}
 
-				await story.save();
-			}
+		if (folder === 'stories') {
+			story.imageUrl = null;
 
-			if (folder === 'frames' && frameId) {
-				await storiesModel.updateOne(
-					{
-						'frames.frameId': +frameId,
+			await story.save();
+		}
+
+		if (folder === 'frames' && frameId) {
+			const setString =
+				type === 'image' ? 'frames.$.imageUrl' : 'frames.$.soundUrl';
+
+			await storiesModel.updateOne(
+				{
+					'frames.frameId': +frameId,
+				},
+				{
+					$set: {
+						[setString]: null,
 					},
-					{
-						$set: {
-							'frames.$.imageUrl': null,
-						},
-					},
-				);
-			}
-		} else {
-			return;
+				},
+			);
 		}
 	}
 
@@ -219,7 +227,7 @@ async function deleteImageHandler(
 	});
 }
 
-export const images = {
-	uploadImageHandler,
-	deleteImageHandler,
+export const s3 = {
+	uploadFileHandler,
+	deleteFileHandler,
 };

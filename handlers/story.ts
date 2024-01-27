@@ -12,7 +12,7 @@ import {
 } from '../constants.js';
 import { useUser } from '../hooks.js';
 import {
-	deleteImagesModel,
+	deleteFilesModel,
 	storiesModel,
 	type INote,
 	type IStoryFrame,
@@ -94,6 +94,7 @@ async function createHandler(request: FastifyRequest, reply: FastifyReply) {
 	const storyId = (await storiesModel.countDocuments()) + 1;
 	const firstFrame: IStoryFrame = {
 		imageUrl: null,
+		soundUrl: null,
 		title: 'Начало',
 		frameId: 1,
 		x: 0,
@@ -210,8 +211,8 @@ async function editHandler(
 				);
 
 				if (!newFrame) {
-					await deleteImagesModel.create({
-						imageUrl: frame.imageUrl,
+					await deleteFilesModel.create({
+						fileUrl: frame.imageUrl,
 					});
 				} else {
 					newFrame.imageUrl = frame.imageUrl;
@@ -267,8 +268,8 @@ async function deleteHandler(
 
 		if (story.imageUrl) {
 			promises.push(
-				deleteImagesModel.create({
-					imageUrl: story.imageUrl,
+				deleteFilesModel.create({
+					fileUrl: story.imageUrl,
 				}),
 			);
 		}
@@ -276,8 +277,8 @@ async function deleteHandler(
 		for (const frame of story.frames) {
 			if (frame.imageUrl) {
 				promises.push(
-					deleteImagesModel.create({
-						imageUrl: frame.imageUrl,
+					deleteFilesModel.create({
+						fileUrl: frame.imageUrl,
 					}),
 				);
 			}
