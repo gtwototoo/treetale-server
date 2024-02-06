@@ -1,6 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { useUser } from '../hooks.js';
 
+import find from 'lodash/find.js';
 import type { ValidationError } from 'yup';
 import { USER_PUBLIC } from '../constants.js';
 import {
@@ -17,7 +18,6 @@ import {
 import { usersModel, type IUserPublic } from '../models/users.js';
 import { progressSchema } from '../schemas/progress.js';
 import { throwError } from '../utils/error.js';
-import { getChoiceFromId, getFrameFromId } from '../utils/index.js';
 
 interface IParamsStoryId {
 	Params: {
@@ -67,7 +67,7 @@ async function updateOrCreateHandler(
 	const progress = await progressModel.findOne(progressInfo);
 
 	if (!progress) {
-		const choice = getChoiceFromId(story.frames[0], choiceId);
+		const choice = find(story.frames[0].choices, { choiceId });
 
 		if (!choice?.frameId) {
 			return throwError(reply, 401, 'У варианта выбора отсутствует блок');
@@ -88,10 +88,9 @@ async function updateOrCreateHandler(
 	} else {
 		const progressStages: Array<IProgress> = progress.toObject().choices;
 
-		const frame = getFrameFromId(
-			story.frames,
-			progressStages[progressStages.length - 1].nextFrameId,
-		);
+		const frame = find(story.frames, {
+			frameId: progressStages[progressStages.length - 1].nextFrameId,
+		});
 
 		if (!frame) {
 			return throwError(
@@ -101,7 +100,7 @@ async function updateOrCreateHandler(
 			);
 		}
 
-		const choice = getChoiceFromId(frame, choiceId);
+		const choice = find(frame.choices, { choiceId });
 
 		if (!choice?.frameId) {
 			return throwError(reply, 401, 'У варианта выбора отсутствует блок');
@@ -127,7 +126,7 @@ const availableFrames = (
 	frames: Array<IStoryFrame>,
 	progressStages: Array<IProgress>,
 ) => {
-	const frame = getFrameFromId(frames, frames[0].frameId);
+	const frame = find(frames, { frameId: frames[0].frameId });
 
 	if (!frame) {
 		return [];
@@ -139,7 +138,7 @@ const availableFrames = (
 	];
 
 	for (const stage of progressStages) {
-		const frame = getFrameFromId(frames, stage.nextFrameId);
+		const frame = find(frames, { frameId: stage.nextFrameId });
 
 		if (!frame) continue;
 
