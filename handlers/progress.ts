@@ -2,6 +2,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { useUser } from '../hooks.js';
 
 import find from 'lodash/find.js';
+import last from 'lodash/last.js';
 import type { ValidationError } from 'yup';
 import { USER_PUBLIC } from '../constants.js';
 import {
@@ -64,20 +65,21 @@ async function updateOrCreateHandler(
 		version: story.version,
 	};
 
-	const progress = await progressModel.findOne(progressInfo);
+	const progress = await progressModel.findOne(progressInfo).lean();
 
 	if (!progress) {
-		const choice = find(story.frames[0].choices, { choiceId });
+		const currentFrame = story.frames[0];
+		const currentChoice = find(currentFrame.choices, { choiceId });
 
-		if (!choice?.frameId) {
+		if (!currentChoice?.frameId) {
 			return throwError(reply, 401, 'У варианта выбора отсутствует блок');
 		}
 
 		const progressStages: Array<IProgress> = [
 			{
-				frameId: story.frames[0].frameId,
+				frameId: currentFrame.frameId,
 				choiceId,
-				nextFrameId: choice.frameId,
+				nextFrameId: currentChoice.frameId,
 			},
 		];
 
@@ -86,13 +88,12 @@ async function updateOrCreateHandler(
 			choices: progressStages,
 		});
 	} else {
-		const progressStages: Array<IProgress> = progress.toObject().choices;
-
-		const frame = find(story.frames, {
-			frameId: progressStages[progressStages.length - 1].nextFrameId,
+		const progressStages: Array<IProgress> = progress.choices;
+		const currentFrame = find(story.frames, {
+			frameId: last(progressStages)?.nextFrameId,
 		});
 
-		if (!frame) {
+		if (!currentFrame) {
 			return throwError(
 				reply,
 				401,
@@ -100,18 +101,18 @@ async function updateOrCreateHandler(
 			);
 		}
 
-		const choice = find(frame.choices, { choiceId });
+		const currentChoice = find(currentFrame.choices, { choiceId });
 
-		if (!choice?.frameId) {
+		if (!currentChoice?.frameId) {
 			return throwError(reply, 401, 'У варианта выбора отсутствует блок');
 		}
 
 		await progressModel.updateOne(progressInfo, {
 			$push: {
 				choices: {
-					frameId: frame.frameId,
+					frameId: currentFrame.frameId,
 					choiceId,
-					nextFrameId: choice.frameId,
+					nextFrameId: currentChoice.frameId,
 				},
 			},
 		});
