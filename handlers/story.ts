@@ -149,8 +149,15 @@ async function editHandler(
 		return throwError(reply, 400, (error as ValidationError).errors[0]);
 	}
 
+	const user = await useUser(request);
+
+	if (!user) {
+		return throwError(reply, 401);
+	}
+
 	const story = await storiesModel.findOne({
 		storyId,
+		userId: user.userId,
 	});
 
 	if (!story) {
@@ -261,6 +268,7 @@ async function deleteHandler(
 
 	const story = await storiesModel.findOne({
 		storyId,
+		userId: user.userId,
 	});
 
 	if (story) {
@@ -370,6 +378,7 @@ async function reviewRequestHandler(
 
 	const story = await storiesModel.findOne({
 		storyId,
+		userId: user.userId,
 	});
 
 	if (!story) {
@@ -405,6 +414,11 @@ async function getHandler(
 	request: FastifyRequest<IParamsStoryId>,
 	reply: FastifyReply,
 ) {
+	interface IFilter {
+		storyId: string;
+		userId?: number;
+	}
+
 	const { storyId } = request.params;
 	const user = await useUser(request);
 
@@ -412,23 +426,21 @@ async function getHandler(
 		return throwError(reply, 401);
 	}
 
-	const story = await storiesModel
-		.findOne({
-			storyId,
-		})
-		.lean();
+	const filter: IFilter = {
+		storyId,
+	};
+
+	if (user.role !== 'admin' && user.role !== 'moderator') {
+		filter.userId = user.userId;
+	}
+
+	const story = await storiesModel.findOne(filter).lean();
 
 	if (!story) {
 		return throwError(reply, 404, 'История не найдена');
 	}
 
 	return story;
-}
-
-interface IFilter {
-	title?: { $regex: string; $options: string };
-	status: TStoryStatus;
-	genre?: { $in: Array<TGenre> };
 }
 
 async function searchHandler(
@@ -440,6 +452,12 @@ async function searchHandler(
 	}>,
 	reply: FastifyReply,
 ) {
+	interface IFilter {
+		title?: { $regex: string; $options: string };
+		status: TStoryStatus;
+		genre?: { $in: Array<TGenre> };
+	}
+
 	const { row, genres } = request.query;
 
 	const filter: IFilter = {
