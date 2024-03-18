@@ -83,6 +83,8 @@ export interface IStorySchema {
 	zoom: number;
 	likes: Array<number>;
 	created: number;
+	updated: number;
+	published?: number;
 }
 
 export type IDocumentStories =
@@ -298,6 +300,14 @@ const storiesSchema = new mongoose.Schema<IStorySchema>({
 		},
 	],
 	created: {
+		type: Number,
+		default: Date.now,
+	},
+	updated: {
+		type: Number,
+		default: Date.now,
+	},
+	published: {
 		type: Number,
 		default: Date.now,
 	},

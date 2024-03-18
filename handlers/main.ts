@@ -19,6 +19,7 @@ interface IReadyCategory extends Omit<ICategory, 'filter'> {
 const STORIES_LIMIT = 10;
 
 const correctMetric = (
+	id: string,
 	value: number,
 	gen: string,
 	nom: string,
@@ -26,10 +27,11 @@ const correctMetric = (
 ) => {
 	const collapsed = collapseValue(value);
 
-	return [
-		collapsed,
-		pluralize(+(collapsed.match(/\d+/)?.[0] || 0), gen, nom, plu),
-	];
+	return {
+		id,
+		value: collapsed,
+		title: pluralize(+(collapsed.match(/\d+/)?.[0] || 0), gen, nom, plu),
+	};
 };
 
 const getStatistic = async () => {
@@ -49,10 +51,17 @@ const getStatistic = async () => {
 	]);
 	const totalUsers = await usersModel.countDocuments();
 
-	const metrics: Array<Array<string>> = [
-		correctMetric(totalUsers, 'читателей', 'читатель', 'читателя'),
-		correctMetric(totalStories[0].totalLikes, 'лайков', 'лайк', 'лайка'),
+	const metrics: Array<{ value: string; title: string }> = [
+		correctMetric('users', totalUsers, 'читателей', 'читатель', 'читателя'),
 		correctMetric(
+			'likes',
+			totalStories[0].totalLikes,
+			'лайков',
+			'лайк',
+			'лайка',
+		),
+		correctMetric(
+			'stories',
 			totalStories[0].totalStories,
 			'историй',
 			'история',
