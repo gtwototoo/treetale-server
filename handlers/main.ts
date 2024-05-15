@@ -1,10 +1,10 @@
 import type { FilterQuery } from 'mongoose';
+import { pluralize } from 'pluralize-ru-ts';
 import { STORY_PUBLIC } from '../constants.js';
 import { storiesModel, type IStorySchema } from '../models/stories.js';
 import { usersModel } from '../models/users.js';
 import { loadUsers } from '../utils/load-users.js';
 import { collapseValue } from '../utils/number.js';
-import { pluralize } from '../utils/text.js';
 
 interface ICategory {
 	filter: FilterQuery<IStorySchema>;
@@ -21,16 +21,17 @@ const STORIES_LIMIT = 10;
 const correctMetric = (
 	id: string,
 	value: number,
-	gen: string,
-	nom: string,
-	plu: string,
+	one: string,
+	two: string,
+	five: string,
 ) => {
 	const collapsed = collapseValue(value);
+	const plural = pluralize(one, two, five);
 
 	return {
 		id,
 		value: collapsed,
-		title: pluralize(+(collapsed.match(/\d+/)?.[0] || 0), gen, nom, plu),
+		title: plural(+(collapsed.match(/\d+/)?.[0] || 0)),
 	};
 };
 
@@ -56,16 +57,16 @@ const getStatistic = async () => {
 		correctMetric(
 			'likes',
 			totalStories[0].totalLikes,
-			'лайков',
 			'лайк',
 			'лайка',
+			'лайков',
 		),
 		correctMetric(
 			'stories',
 			totalStories[0].totalStories,
-			'историй',
 			'история',
 			'истории',
+			'историй',
 		),
 	];
 

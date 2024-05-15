@@ -1,4 +1,4 @@
 {
-	"exec": "ts-node-esm loader.ts",
+	"exec": "node --no-warnings=ExperimentalWarning --loader ts-node/esm loader.ts",
 	"ext": "ts"
 }

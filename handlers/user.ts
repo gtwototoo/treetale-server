@@ -1,5 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
+import { pluralize } from 'pluralize-ru-ts';
 import type { ValidationError } from 'yup';
 import { STORY_PUBLIC, USER_PUBLIC } from '../constants.js';
 import { useUser } from '../hooks.js';
@@ -15,7 +16,6 @@ import type { TRGB } from '../utils/contrast.js';
 import { throwError } from '../utils/error.js';
 import { loadUsers } from '../utils/load-users.js';
 import { collapseValue } from '../utils/number.js';
-import { pluralize } from '../utils/text.js';
 
 interface IParamsUserId {
 	Params: {
@@ -121,16 +121,14 @@ async function getHandler(
 
 const correctMetric = (
 	value: number,
-	gen: string,
-	nom: string,
-	plu: string,
+	one: string,
+	two: string,
+	five: string,
 ) => {
 	const collapsed = collapseValue(value);
+	const plural = pluralize(one, two, five);
 
-	return [
-		collapsed,
-		pluralize(+(collapsed.match(/\d+/)?.[0] || 0), gen, nom, plu),
-	];
+	return [collapsed, plural(+(collapsed.match(/\d+/)?.[0] || 0))];
 };
 
 const getStatistic = async (user: IUser) => {
@@ -150,9 +148,9 @@ const getStatistic = async (user: IUser) => {
 	});
 
 	const metrics: Array<Array<string>> = [
-		correctMetric(likes, 'лайков', 'лайк', 'лайка'),
-		correctMetric(stories.length, 'историй', 'история', 'истории'),
-		correctMetric(subscribersCount, 'читателей', 'читатель', 'читателя'),
+		correctMetric(likes, 'лайк', 'лайка', 'лайков'),
+		correctMetric(stories.length, 'история', 'истории', 'историй'),
+		correctMetric(subscribersCount, 'читатель', 'читателя', 'читателей'),
 	];
 
 	return metrics;

@@ -34,6 +34,7 @@
 		"ms": "^2.1.3",
 		"nanoid": "^5.0.4",
 		"nodemailer": "^6.9.7",
+		"pluralize-ru-ts": "^1.1.0",
 		"yup": "^1.3.3"
 	},
 	"devDependencies": {
