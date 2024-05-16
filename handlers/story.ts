@@ -177,8 +177,8 @@ async function editHandler(
 		story.color = color.length
 			? color
 			: story.color.length
-			  ? story.color
-			  : DEFAULT_COLOR;
+				? story.color
+				: DEFAULT_COLOR;
 		story.genre = genre;
 		story.darkTheme = Boolean(contrastText(story.color));
 	} else if (section === 'notes') {
