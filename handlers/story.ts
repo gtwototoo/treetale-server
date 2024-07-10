@@ -156,7 +156,7 @@ async function editHandler(
 	}
 
 	const story = await storiesModel.findOne({
-		storyId,
+		storyId: +storyId,
 		userId: user.userId,
 	});
 

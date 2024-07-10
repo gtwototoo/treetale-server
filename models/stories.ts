@@ -46,7 +46,7 @@ export interface IStoryFrame extends IStoryFramePublic {
 	hidden: boolean;
 }
 
-export type IAllowedVariables = 'Строка' | 'Число' | 'Да/Нет';
+export type IAllowedVariables = 'Строка' | 'Число' | 'Логика';
 
 export type TStoryStatus = 'draft' | 'review' | 'published';
 
