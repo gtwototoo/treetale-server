@@ -53,17 +53,17 @@ const getStatistic = async () => {
 	const totalUsers = await usersModel.countDocuments();
 
 	const metrics: Array<{ value: string; title: string }> = [
-		correctMetric('users', totalUsers, 'читателей', 'читатель', 'читателя'),
+		correctMetric('users', totalUsers, 'читатель', 'читателя', 'читателей'),
 		correctMetric(
 			'likes',
-			totalStories[0].totalLikes,
+			totalStories.length ? totalStories[0].totalLikes : 0,
 			'лайк',
 			'лайка',
 			'лайков',
 		),
 		correctMetric(
 			'stories',
-			totalStories[0].totalStories,
+			totalStories.length ? totalStories[0].totalStories : 0,
 			'история',
 			'истории',
 			'историй',
