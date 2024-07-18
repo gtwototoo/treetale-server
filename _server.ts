@@ -21,10 +21,7 @@ server.setErrorHandler((err, _, reply) => {
 });
 
 server.register(cors, {
-	origin: [
-		`${process.env.TREETALE_CLIENT_URL}`,
-		`${process.env.TREETALE_BOARD_URL}`,
-	],
+	origin: process.env.TREETALE_CLIENT_URL,
 	credentials: true,
 	preflightContinue: true,
 });
