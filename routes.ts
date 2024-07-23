@@ -49,6 +49,7 @@ export function routes(
 
 	fastify.post('/progress/:storyId', progress.updateOrCreateHandler);
 	fastify.get('/progress/:storyId', progress.getHandler);
+	fastify.delete('/progress/:storyId', progress.deleteHandler);
 
 	done();
 }

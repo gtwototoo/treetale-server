@@ -178,6 +178,35 @@ const readingInfo = async (
 	};
 };
 
+async function deleteHandler(
+	request: FastifyRequest<IParamsStoryId>,
+	reply: FastifyReply,
+) {
+	const { storyId } = request.params;
+	const user = await useUser(request);
+
+	if (!user) {
+		return throwError(reply, 401);
+	}
+
+	const progressInfo = {
+		readerId: user.userId,
+		storyId,
+	};
+
+	const story = await progressModel.findOne(progressInfo);
+
+	if (!story) {
+		return throwError(reply, 404, 'История не найдена');
+	}
+
+	await story.deleteOne();
+
+	reply.send({
+		error: false,
+	});
+}
+
 async function getHandler(
 	request: FastifyRequest<IParamsStoryId>,
 	reply: FastifyReply,
@@ -221,4 +250,5 @@ async function getHandler(
 export const progress = {
 	updateOrCreateHandler,
 	getHandler,
+	deleteHandler,
 };
