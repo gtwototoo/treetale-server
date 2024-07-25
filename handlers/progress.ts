@@ -160,6 +160,7 @@ const availableFrames = (
 const readingInfo = async (
 	story: IStorySchema,
 	progressStages: Array<IProgress>,
+	version: string,
 ) => {
 	const { frames, ...info } = story;
 
@@ -170,8 +171,15 @@ const readingInfo = async (
 		.select(USER_PUBLIC)
 		.lean();
 
+	const subscribersCount = await usersModel.countDocuments({
+		subscriptions: {
+			$in: [story.userId],
+		},
+	});
+
 	return {
-		author,
+		author: { ...author, subscribersCount },
+		version,
 		story: info,
 		frames: availableFrames(frames, progressStages),
 		progress: progressStages,
@@ -244,7 +252,11 @@ async function getHandler(
 			.lean();
 	}
 
-	return await readingInfo(story, progress?.choices || []);
+	return await readingInfo(
+		story,
+		progress?.choices || [],
+		progress?.version || story.version,
+	);
 }
 
 export const progress = {

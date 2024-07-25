@@ -2,7 +2,9 @@ import { USER_PUBLIC } from '../constants.js';
 import type { IStorySchema } from '../models/stories.js';
 import { usersModel, type IUser } from '../models/users.js';
 
-export const loadUsers = async (stories: Array<IStorySchema>) => {
+export const loadUsers = async (
+	stories: Array<IStorySchema>,
+): Promise<Array<(IUser & { subscribersCount: number }) | null>> => {
 	return await Promise.all(
 		[...new Set(stories.map(({ userId }) => userId))].map(
 			async (userId: number) => {
@@ -13,7 +15,13 @@ export const loadUsers = async (stories: Array<IStorySchema>) => {
 					.select(USER_PUBLIC)
 					.lean();
 
-				return author ? author : null;
+				const subscribersCount = await usersModel.countDocuments({
+					subscriptions: {
+						$in: [+userId],
+					},
+				});
+
+				return author ? { ...author, subscribersCount } : null;
 			},
 		),
 	);
