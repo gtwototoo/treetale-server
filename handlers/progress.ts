@@ -108,6 +108,7 @@ async function updateOrCreateHandler(
 		}
 
 		await progressModel.updateOne(progressInfo, {
+			updated: Date.now(),
 			$push: {
 				choices: {
 					frameId: currentFrame.frameId,
@@ -161,6 +162,7 @@ const readingInfo = async (
 	story: IStorySchema,
 	progressStages: Array<IProgress>,
 	version: string,
+	updated: number,
 ) => {
 	const { frames, ...info } = story;
 
@@ -180,6 +182,7 @@ const readingInfo = async (
 	return {
 		author: { ...author, subscribersCount },
 		version,
+		updated,
 		story: info,
 		frames: availableFrames(frames, progressStages),
 		progress: progressStages,
@@ -256,6 +259,7 @@ async function getHandler(
 		story,
 		progress?.choices || [],
 		progress?.version || story.version,
+		progress?.updated || Date.now(),
 	);
 }
 

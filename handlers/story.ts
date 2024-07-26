@@ -246,6 +246,7 @@ async function editHandler(
 		story.frames = frames;
 		story.offset = offset;
 		story.zoom = zoom;
+		story.updated = Date.now();
 	}
 
 	await story.save();
