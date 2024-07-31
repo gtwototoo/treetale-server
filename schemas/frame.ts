@@ -20,8 +20,8 @@ export const frameSchema: ObjectSchema<IStoryFrame> = object({
 		.of(
 			object({
 				modificatorId: number().integer().required(),
-				variable: string().nullable().optional(),
-				value: string().nullable().optional(),
+				variable: string().nullable().required(),
+				value: string().nullable().required(),
 				symbol: string<TMathOperator | TComparisonOperator>().required(),
 				choiceId: number().integer().optional(),
 				type: string<'logic' | 'math'>().required(),

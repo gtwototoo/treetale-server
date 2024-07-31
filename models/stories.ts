@@ -52,6 +52,7 @@ export interface IStoryFrame extends IStoryFramePublic {
 	x: number;
 	y: number;
 	hidden: boolean;
+	modificators: Array<IFrameModificator>;
 }
 
 export type IAllowedVariables = 'Строка' | 'Число' | 'Логика';

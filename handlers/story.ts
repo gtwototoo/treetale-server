@@ -100,6 +100,7 @@ async function createHandler(request: FastifyRequest, reply: FastifyReply) {
 		x: 0,
 		y: 0,
 		text: '',
+		modificators: [],
 		hidden: false,
 		choices: [],
 	};
