@@ -19,6 +19,7 @@ export const frameSchema: ObjectSchema<IStoryFrame> = object({
 	modificators: array()
 		.of(
 			object({
+				modificatorId: number().integer().required(),
 				variable: string().nullable().optional(),
 				value: string().nullable().optional(),
 				symbol: string<TMathOperator | TComparisonOperator>().required(),

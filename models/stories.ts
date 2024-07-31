@@ -33,6 +33,7 @@ export interface IFrameChoice {
 export interface IFrameModificator {
 	type: 'logic' | 'math';
 	choiceId?: number;
+	modificatorId: number;
 	variable: string | null;
 	value: string | null;
 	symbol: string;
@@ -210,6 +211,10 @@ const storiesSchema = new mongoose.Schema<IStorySchema>({
 					type: {
 						type: String,
 						default: 'logic',
+					},
+					modificatorId: {
+						type: Number,
+						required: true,
 					},
 					choiceId: {
 						type: Number,
