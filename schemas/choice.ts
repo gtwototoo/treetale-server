@@ -1,32 +1,11 @@
-import { ObjectSchema, array, number, object, string } from 'yup';
-import type {
-	IFrameChoice,
-	TComparisonOperator,
-	TMathOperator,
-} from '../models/stories.js';
+import { ObjectSchema, boolean, number, object, string } from 'yup';
+import type { IFrameChoice } from '../models/stories.js';
 
 const TEXT_MAX_LENGTH = 100;
 
 export const choiceSchema: ObjectSchema<IFrameChoice> = object({
 	choiceId: number().integer().required(),
-	mathOperations: array()
-		.of(
-			object({
-				variable: string().required(),
-				value: string().required(),
-				symbol: string<TMathOperator>().required(),
-			}),
-		)
-		.optional(),
-	logicOperations: array()
-		.of(
-			object({
-				variable: string().required(),
-				value: string().required(),
-				symbol: string<TComparisonOperator>().required(),
-			}),
-		)
-		.optional(),
 	frameId: number().integer().nullable().optional(),
+	asInput: boolean().default(false),
 	text: string().max(TEXT_MAX_LENGTH).default(''),
 });

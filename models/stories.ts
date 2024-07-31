@@ -26,9 +26,16 @@ export interface IMathOperation extends IOperation {
 export interface IFrameChoice {
 	choiceId: number;
 	frameId?: number | null;
-	logicOperations?: Array<ILogicOperation>;
-	mathOperations?: Array<IMathOperation>;
+	asInput: boolean;
 	text: string;
+}
+
+export interface IFrameModificator {
+	type: 'logic' | 'math';
+	choiceId?: number;
+	variable: string | null;
+	value: string | null;
+	symbol: string;
 }
 
 export interface IStoryFramePublic {
@@ -197,6 +204,31 @@ const storiesSchema = new mongoose.Schema<IStorySchema>({
 				type: Number,
 				required: true,
 			},
+			modificators: [
+				{
+					_id: false,
+					type: {
+						type: String,
+						default: 'logic',
+					},
+					choiceId: {
+						type: Number,
+						default: null,
+					},
+					variable: {
+						type: String,
+						default: null,
+					},
+					value: {
+						type: String,
+						default: null,
+					},
+					symbol: {
+						type: String,
+						default: null,
+					},
+				},
+			],
 			imageUrl: {
 				type: String,
 				default: null,
@@ -232,40 +264,10 @@ const storiesSchema = new mongoose.Schema<IStorySchema>({
 						type: Number,
 						required: true,
 					},
-					logicOperations: [
-						{
-							_id: false,
-							variable: {
-								type: String,
-								default: null,
-							},
-							value: {
-								type: String,
-								default: null,
-							},
-							symbol: {
-								type: String,
-								default: null,
-							},
-						},
-					],
-					mathOperations: [
-						{
-							_id: false,
-							variable: {
-								type: String,
-								default: null,
-							},
-							value: {
-								type: String,
-								default: null,
-							},
-							symbol: {
-								type: String,
-								default: null,
-							},
-						},
-					],
+					asInput: {
+						type: Boolean,
+						default: false,
+					},
 					frameId: {
 						type: Number,
 						default: null,

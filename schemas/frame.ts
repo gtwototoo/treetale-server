@@ -1,6 +1,10 @@
 import { ObjectSchema, array, boolean, number, object, string } from 'yup';
 
-import type { IStoryFrame } from '../models/stories.js';
+import type {
+	IStoryFrame,
+	TComparisonOperator,
+	TMathOperator,
+} from '../models/stories.js';
 import { choiceSchema } from './choice.js';
 
 const TITLE_MIN_LENGTH = 4;
@@ -12,6 +16,17 @@ export const frameSchema: ObjectSchema<IStoryFrame> = object({
 	frameId: number().integer().required(),
 	imageUrl: string().nullable().default(null),
 	soundUrl: string().nullable().default(null),
+	modificators: array()
+		.of(
+			object({
+				variable: string().nullable().optional(),
+				value: string().nullable().optional(),
+				symbol: string<TMathOperator | TComparisonOperator>().required(),
+				choiceId: number().integer().optional(),
+				type: string<'logic' | 'math'>().required(),
+			}),
+		)
+		.required(),
 	title: string().min(TITLE_MIN_LENGTH).max(TITLE_MAX_LENGTH).required(),
 	text: string().max(TEXT_MAX_LENGTH).default(''),
 	x: number().required(),
