@@ -25,7 +25,7 @@ interface IParamsUserId {
 
 interface IParamsName {
 	Params: {
-		name: string;
+		linkName: string;
 	};
 }
 
@@ -34,6 +34,7 @@ interface IBodyUpdate {
 		name: string;
 		description: string | null;
 		color: TRGB;
+		linkName: string;
 	};
 }
 
@@ -92,11 +93,11 @@ async function getHandler(
 	request: FastifyRequest<IParamsName>,
 	reply: FastifyReply,
 ) {
-	const { name } = request.params;
+	const { linkName } = request.params;
 
 	const user: IUser | null = await usersModel
 		.findOne({
-			name,
+			linkName,
 		})
 		.select(USER_PUBLIC)
 		.lean();
@@ -113,10 +114,13 @@ async function getHandler(
 		.select(STORY_PUBLIC)
 		.lean();
 
-	return {
-		stories,
-		authors: [user],
-	};
+	reply.send({
+		error: false,
+		message: {
+			stories,
+			authors: [user],
+		},
+	});
 }
 
 const correctMetric = (
@@ -160,14 +164,14 @@ async function statsHandler(
 	request: FastifyRequest<IParamsName>,
 	reply: FastifyReply,
 ) {
-	const { name } = request.params;
+	const { linkName } = request.params;
 
 	let user: IUser | null;
 
-	if (name) {
+	if (linkName) {
 		user = await usersModel
 			.findOne({
-				name,
+				linkName,
 			})
 			.select(USER_PUBLIC)
 			.lean();
@@ -278,16 +282,16 @@ async function updateHandler(
 		return throwError(reply, 400, (error as ValidationError).errors[0]);
 	}
 
-	const { name, description, color } = request.body;
+	const { name, description, color, linkName } = request.body;
 
 	let changed = false;
 
-	if (name) {
+	if (linkName) {
 		const matchingUser = await usersModel.findOne({
 			_id: {
 				$ne: user._id,
 			},
-			name,
+			linkName,
 		});
 
 		if (matchingUser) {
@@ -298,7 +302,7 @@ async function updateHandler(
 			);
 		}
 
-		user.name = name;
+		user.linkName = linkName;
 
 		changed = true;
 	}
@@ -311,6 +315,12 @@ async function updateHandler(
 
 	if (color) {
 		user.color = color;
+
+		changed = true;
+	}
+
+	if (name) {
+		user.name = name;
 
 		changed = true;
 	}

@@ -12,6 +12,7 @@ export interface IUserPublic {
 	subscriptions: Array<number>;
 	name: string;
 	imageUrl: string | null;
+	linkName: string;
 }
 export interface IUser extends IUserPublic {
 	_id: string;
@@ -48,6 +49,10 @@ const usersSchema = new mongoose.Schema<IUser>({
 	description: {
 		type: String,
 		default: null,
+	},
+	linkName: {
+		type: String,
+		required: true,
 	},
 	color: {
 		type: [

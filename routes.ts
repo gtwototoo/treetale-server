@@ -20,8 +20,8 @@ export function routes(
 ) {
 	fastify.post('/users/:userId/subscribe', user.subscribeHandler);
 	fastify.post('/users/:userId/unsubscribe', user.unsubscribeHandler);
-	fastify.get('/users/:name/stories', user.getHandler);
-	fastify.get('/users/:name/stats', user.statsHandler);
+	fastify.get('/users/:linkName/stories', user.getHandler);
+	fastify.get('/users/:linkName/stats', user.statsHandler);
 
 	fastify.post('/me/update', user.updateHandler);
 	fastify.post('/me/session', session.useSessionHandler);

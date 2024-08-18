@@ -177,6 +177,7 @@ async function signUpHandler(
 			sessionId,
 			email,
 			name,
+			linkName: name.toLowerCase(),
 		}),
 		authLinksModel.deleteMany({
 			email,
