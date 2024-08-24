@@ -68,7 +68,7 @@ async function uploadFileHandler(
 		Querystring: IStoryFile;
 	}>,
 	reply: FastifyReply,
-) {
+): Promise<void> {
 	const { folder, storyId, frameId, type } = request.query;
 	const user = await useUser(request);
 	const file = await request.file();
@@ -165,7 +165,7 @@ async function deleteFileHandler(
 		Body: IStoryFile;
 	}>,
 	reply: FastifyReply,
-) {
+): Promise<void> {
 	const user = await useUser(request);
 
 	if (!user) return throwError(reply, 401);

@@ -73,7 +73,10 @@ interface IParamsStoryId {
 const window = new JSDOM('').window;
 const DOMPurify = createDOMPurify(window);
 
-async function createHandler(request: FastifyRequest, reply: FastifyReply) {
+async function createHandler(
+	request: FastifyRequest,
+	reply: FastifyReply,
+): Promise<void> {
 	const user = await useUser(request);
 
 	if (!user) {
@@ -127,7 +130,7 @@ interface ISectionSchemas {
 async function editHandler(
 	request: FastifyRequest<IEdit>,
 	reply: FastifyReply,
-) {
+): Promise<void> {
 	const { section } = request.query;
 	const { storyId } = request.params;
 
@@ -260,7 +263,7 @@ async function editHandler(
 async function deleteHandler(
 	request: FastifyRequest<IParamsStoryId>,
 	reply: FastifyReply,
-) {
+): Promise<void> {
 	const user = await useUser(request);
 	const { storyId } = request.params;
 
@@ -307,7 +310,7 @@ async function deleteHandler(
 async function likeHandler(
 	request: FastifyRequest<IParamsStoryId>,
 	reply: FastifyReply,
-) {
+): Promise<void> {
 	const { storyId } = request.params;
 	const user = await useUser(request);
 
@@ -344,7 +347,7 @@ async function likeHandler(
 async function publishHandler(
 	request: FastifyRequest<IParamsStoryId>,
 	reply: FastifyReply,
-) {
+): Promise<void> {
 	const { storyId } = request.params;
 	const user = await useUser(request);
 
@@ -370,7 +373,7 @@ async function publishHandler(
 async function reviewRequestHandler(
 	request: FastifyRequest<IParamsStoryId>,
 	reply: FastifyReply,
-) {
+): Promise<void> {
 	const { storyId } = request.params;
 	const user = await useUser(request);
 
@@ -415,7 +418,7 @@ async function reviewRequestHandler(
 async function getHandler(
 	request: FastifyRequest<IParamsStoryId>,
 	reply: FastifyReply,
-) {
+): Promise<void> {
 	interface IFilter {
 		storyId: string;
 		userId?: number;
@@ -442,7 +445,7 @@ async function getHandler(
 		return throwError(reply, 404, 'История не найдена');
 	}
 
-	return story;
+	return reply.send({ error: false, message: story });
 }
 
 async function searchHandler(
@@ -453,7 +456,7 @@ async function searchHandler(
 		};
 	}>,
 	reply: FastifyReply,
-) {
+): Promise<void> {
 	interface IFilter {
 		title?: { $regex: string; $options: string };
 		status: TStoryStatus;
@@ -482,8 +485,10 @@ async function searchHandler(
 
 	reply.send({
 		error: false,
-		stories,
-		authors: await loadUsers(stories),
+		message: {
+			stories,
+			authors: await loadUsers(stories),
+		},
 	});
 }
 

@@ -41,7 +41,7 @@ interface IBodyUpdate {
 async function subscribeHandler(
 	request: FastifyRequest<IParamsUserId>,
 	reply: FastifyReply,
-) {
+): Promise<void> {
 	const user = await useUser(request);
 
 	if (!user) {
@@ -66,7 +66,7 @@ async function subscribeHandler(
 async function unsubscribeHandler(
 	request: FastifyRequest<IParamsUserId>,
 	reply: FastifyReply,
-) {
+): Promise<void> {
 	const user = await useUser(request);
 
 	if (!user) {
@@ -92,7 +92,7 @@ async function unsubscribeHandler(
 async function getHandler(
 	request: FastifyRequest<IParamsName>,
 	reply: FastifyReply,
-) {
+): Promise<void> {
 	const { linkName } = request.params;
 
 	const user: IUser | null = await usersModel
@@ -163,7 +163,7 @@ const getStatistic = async (user: IUser) => {
 async function statsHandler(
 	request: FastifyRequest<IParamsName>,
 	reply: FastifyReply,
-) {
+): Promise<void> {
 	const { linkName } = request.params;
 
 	let user: IUser | null;
@@ -183,10 +183,13 @@ async function statsHandler(
 		return throwError(reply, 404, 'Пользователь не найден');
 	}
 
-	return {
-		user,
-		statistic: await getStatistic(user),
-	};
+	reply.send({
+		error: false,
+		message: {
+			user,
+			statistic: await getStatistic(user),
+		},
+	});
 }
 
 async function storiesHandler(
@@ -196,7 +199,7 @@ async function storiesHandler(
 		};
 	}>,
 	reply: FastifyReply,
-) {
+): Promise<void> {
 	const user = await useUser(request);
 
 	if (!user) {
@@ -260,16 +263,19 @@ async function storiesHandler(
 			break;
 	}
 
-	return {
-		stories,
-		authors: await loadUsers(stories),
-	};
+	reply.send({
+		error: false,
+		message: {
+			stories,
+			authors: await loadUsers(stories),
+		},
+	});
 }
 
 async function updateHandler(
 	request: FastifyRequest<IBodyUpdate>,
 	reply: FastifyReply,
-) {
+): Promise<void> {
 	const user = await useUser(request);
 
 	if (!user) {

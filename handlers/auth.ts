@@ -134,7 +134,7 @@ async function signInHandler(
 async function signUpHandler(
 	request: FastifyRequest<IBodySignUp>,
 	reply: FastifyReply,
-) {
+): Promise<void> {
 	if (await useUser(request)) {
 		return throwError(reply, 401);
 	}

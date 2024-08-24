@@ -13,7 +13,10 @@ interface IBodyCode {
 	};
 }
 
-async function getSessionHandler(request: FastifyRequest, reply: FastifyReply) {
+async function getSessionHandler(
+	request: FastifyRequest,
+	reply: FastifyReply,
+): Promise<void> {
 	const user = await useUser(request);
 
 	reply.send({
@@ -25,7 +28,7 @@ async function getSessionHandler(request: FastifyRequest, reply: FastifyReply) {
 async function useSessionHandler(
 	request: FastifyRequest<IBodyCode>,
 	reply: FastifyReply,
-) {
+): Promise<void> {
 	if (await useUser(request)) {
 		return throwError(reply, 401);
 	}

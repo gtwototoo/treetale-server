@@ -35,7 +35,7 @@ interface IUpdateOrCreate extends IParamsStoryId {
 async function updateOrCreateHandler(
 	request: FastifyRequest<IUpdateOrCreate>,
 	reply: FastifyReply,
-) {
+): Promise<void> {
 	const { storyId } = request.params;
 	const user = await useUser(request);
 

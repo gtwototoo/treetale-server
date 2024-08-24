@@ -1,3 +1,4 @@
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { FilterQuery } from 'mongoose';
 import { pluralize } from 'pluralize-ru-ts';
 import { STORY_PUBLIC } from '../constants.js';
@@ -73,7 +74,10 @@ const getStatistic = async () => {
 	return metrics;
 };
 
-async function getHandler() {
+async function getHandler(
+	_: FastifyRequest,
+	reply: FastifyReply,
+): Promise<void> {
 	const categories: Array<ICategory> = [
 		{
 			id: 'news',
@@ -126,11 +130,14 @@ async function getHandler() {
 		[],
 	);
 
-	return {
-		categories: categoryStories,
-		authors: await loadUsers(allStories),
-		statistic: await getStatistic(),
-	};
+	reply.send({
+		error: false,
+		message: {
+			categories: categoryStories,
+			authors: await loadUsers(allStories),
+			statistic: await getStatistic(),
+		},
+	});
 }
 
 export const main = {
