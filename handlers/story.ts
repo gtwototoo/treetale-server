@@ -94,7 +94,17 @@ async function createHandler(
 		return throwError(reply, 403, 'Превышено количество черновиков');
 	}
 
-	const storyId = (await storiesModel.countDocuments()) + 1;
+	const newStoryId =
+		((
+			await storiesModel.findOne(
+				{},
+				{},
+				{
+					sort: { created: -1 },
+				},
+			)
+		)?.storyId || 0) + 1;
+
 	const firstFrame: IStoryFrame = {
 		imageUrl: null,
 		soundUrl: null,
@@ -109,7 +119,7 @@ async function createHandler(
 	};
 
 	await storiesModel.create({
-		storyId,
+		storyId: newStoryId,
 		userId,
 		frames: [firstFrame],
 	});
@@ -117,7 +127,7 @@ async function createHandler(
 	reply.code(201).send({
 		error: false,
 		message: {
-			storyId,
+			storyId: newStoryId,
 		},
 	});
 }

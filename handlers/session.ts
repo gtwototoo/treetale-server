@@ -32,7 +32,7 @@ async function useSessionHandler(
 	reply: FastifyReply,
 ): Promise<void> {
 	if (await useUser(request)) {
-		return throwError(reply, 401);
+		return throwError(reply, 401, 'У вас уже есть сессия');
 	}
 
 	try {
