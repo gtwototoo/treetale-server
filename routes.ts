@@ -29,9 +29,9 @@ export function routes(
 	fastify.get('/me/stories', user.storiesHandler);
 	fastify.get('/me/session', session.getSessionHandler);
 
-	fastify.post('/sign-in', auth.signInHandler);
-	fastify.post('/sign-up', auth.signUpHandler);
-	fastify.post('/sign-out', auth.signOutHandler);
+	fastify.post('/signin', auth.signInHandler);
+	fastify.post('/signup', auth.signUpHandler);
+	fastify.post('/signout', auth.signOutHandler);
 
 	fastify.get('/main', main.getHandler);
 

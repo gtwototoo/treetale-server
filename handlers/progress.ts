@@ -192,7 +192,7 @@ const readingInfo = async (
 async function deleteHandler(
 	request: FastifyRequest<IParamsStoryId>,
 	reply: FastifyReply,
-) {
+): Promise<void> {
 	const { storyId } = request.params;
 	const user = await useUser(request);
 
@@ -221,7 +221,7 @@ async function deleteHandler(
 async function getHandler(
 	request: FastifyRequest<IParamsStoryId>,
 	reply: FastifyReply,
-) {
+): Promise<void> {
 	const { storyId } = request.params;
 	const user = await useUser(request);
 	const story = await storiesModel
@@ -255,12 +255,15 @@ async function getHandler(
 			.lean();
 	}
 
-	return await readingInfo(
-		story,
-		progress?.choices || [],
-		progress?.version || story.version,
-		progress?.updated || Date.now(),
-	);
+	reply.send({
+		error: false,
+		message: await readingInfo(
+			story,
+			progress?.choices || [],
+			progress?.version || story.version,
+			progress?.updated || Date.now(),
+		),
+	});
 }
 
 export const progress = {

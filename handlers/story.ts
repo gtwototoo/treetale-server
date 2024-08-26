@@ -116,7 +116,9 @@ async function createHandler(
 
 	reply.code(201).send({
 		error: false,
-		storyId,
+		message: {
+			storyId,
+		},
 	});
 }
 
@@ -340,7 +342,9 @@ async function likeHandler(
 
 	reply.send({
 		error: false,
-		liked: !liked,
+		message: {
+			liked: !liked,
+		},
 	});
 }
 
@@ -445,7 +449,12 @@ async function getHandler(
 		return throwError(reply, 404, 'История не найдена');
 	}
 
-	return reply.send({ error: false, message: story });
+	reply.send({
+		error: false,
+		message: {
+			story,
+		},
+	});
 }
 
 async function searchHandler(

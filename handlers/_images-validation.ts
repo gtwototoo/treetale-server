@@ -25,7 +25,9 @@ export async function validateSA(
 		if (upload && story.imageUrl) {
 			reply.send({
 				error: false,
-				imageUrl: story.imageUrl,
+				message: {
+					imageUrl: story.imageUrl,
+				},
 			});
 
 			return;
@@ -45,12 +47,16 @@ export async function validateSA(
 			if (type === 'image') {
 				reply.send({
 					error: false,
-					imageUrl: frame.imageUrl,
+					message: {
+						imageUrl: frame.imageUrl,
+					},
 				});
 			} else {
 				reply.send({
 					error: false,
-					soundUrl: frame.soundUrl,
+					message: {
+						soundUrl: frame.soundUrl,
+					},
 				});
 			}
 

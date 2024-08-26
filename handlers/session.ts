@@ -21,7 +21,9 @@ async function getSessionHandler(
 
 	reply.send({
 		error: false,
-		user,
+		message: {
+			user,
+		},
 	});
 }
 
@@ -58,7 +60,9 @@ async function useSessionHandler(
 	if (!user) {
 		reply.send({
 			error: false,
-			sessionId: null,
+			message: {
+				sessionId: null,
+			},
 		});
 
 		return;
@@ -77,7 +81,9 @@ async function useSessionHandler(
 
 	reply.send({
 		error: false,
-		sessionId: reply.signCookie(sessionId),
+		message: {
+			sessionId: reply.signCookie(sessionId),
+		},
 	});
 }
 

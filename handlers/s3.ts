@@ -156,7 +156,9 @@ async function uploadFileHandler(
 
 	reply.send({
 		error: false,
-		fileUrl,
+		message: {
+			fileUrl,
+		},
 	});
 }
 
