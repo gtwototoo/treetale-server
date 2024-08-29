@@ -14,7 +14,6 @@ import {
 import { contrastText, type TRGB } from '../../utils/contrast.js';
 import { throwError } from '../../utils/error.js';
 
-import { detailedDiff } from 'deep-object-diff';
 import createDOMPurify from 'dompurify';
 import { JSDOM } from 'jsdom';
 
@@ -23,7 +22,7 @@ import { notesSchema } from '../../schemas/notes.js';
 import { editAreaSchema, editInformationSchema } from '../../schemas/story.js';
 import { variablesSchema } from '../../schemas/variables.js';
 
-type IEditSection = 'info' | 'vars' | 'area' | 'notes';
+type Section = 'info' | 'vars' | 'area' | 'notes';
 
 interface IEditInformation {
 	title: string | null;
@@ -48,20 +47,15 @@ interface IEditArea {
 	zoom: number;
 }
 
-interface IEdit extends IParamsStoryId {
-	Querystring: {
-		section: IEditSection;
-	};
+interface EditRequest {
 	Body: IEditInformation & IEditVars & IEditArea & IEditNotes;
-}
-
-interface IParamsStoryId {
 	Params: {
 		storyId: string;
+		section: Section;
 	};
 }
 
-interface ISectionSchemas {
+interface SectionSchemas {
 	info: typeof editInformationSchema;
 	vars: typeof variablesSchema;
 	area: typeof editAreaSchema;
@@ -71,14 +65,29 @@ interface ISectionSchemas {
 const window = new JSDOM('').window;
 const DOMPurify = createDOMPurify(window);
 
+function sanitizeText(frames: IStoryFrame[]) {
+	for (const frame of frames) {
+		const text = frame.text;
+		const cleanText = text ? DOMPurify.sanitize(text) : text;
+
+		frame.text = cleanText;
+
+		for (const choice of frame.choices) {
+			const text = choice.text;
+			const cleanText = text ? DOMPurify.sanitize(text) : text;
+
+			choice.text = cleanText;
+		}
+	}
+}
+
 export async function updateHandler(
-	request: FastifyRequest<IEdit>,
+	request: FastifyRequest<EditRequest>,
 	reply: FastifyReply,
 ): Promise<void> {
-	const { section } = request.query;
-	const { storyId } = request.params;
+	const { storyId, section } = request.params;
 
-	const schemas: ISectionSchemas = {
+	const schemas: SectionSchemas = {
 		info: editInformationSchema,
 		vars: variablesSchema,
 		area: editAreaSchema,
@@ -139,25 +148,8 @@ export async function updateHandler(
 		story.vars = vars;
 	} else if (section === 'area') {
 		const { frames, offset, zoom } = request.body;
-		const storyObject = story.toObject();
-		const { added, updated, deleted } = detailedDiff(
-			storyObject.frames,
-			frames,
-		);
 
-		for (const frame of frames) {
-			const text = frame.text;
-			const cleanText = text ? DOMPurify.sanitize(text) : text;
-
-			frame.text = cleanText;
-
-			for (const choice of frame.choices) {
-				const text = choice.text;
-				const cleanText = text ? DOMPurify.sanitize(text) : text;
-
-				choice.text = cleanText;
-			}
-		}
+		sanitizeText(frames);
 
 		for (const frame of story.frames) {
 			if (frame.imageUrl) {
@@ -172,22 +164,6 @@ export async function updateHandler(
 				} else {
 					newFrame.imageUrl = frame.imageUrl;
 				}
-			}
-		}
-
-		const splitVersion = story.version ? story.version.split('.') : '1.0';
-
-		if (Object.keys(added).length || Object.keys(deleted).length) {
-			story.version = `${+splitVersion[0] + 1}.0`;
-		} else if (Object.keys(updated).length) {
-			const updatedOnlyEditingParams = (frame: IStoryFrame) => {
-				return Object.keys(frame).every((key) =>
-					['x', 'y', 'title'].includes(key),
-				);
-			};
-
-			if (!Object.values(updated).every(updatedOnlyEditingParams)) {
-				story.version = `${splitVersion[0]}.${+splitVersion[1] + 1}`;
 			}
 		}
 

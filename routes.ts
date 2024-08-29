@@ -40,7 +40,7 @@ export function routes(
 	fastify.post('/files', s3.uploadHandler);
 	fastify.delete('/files', s3.deleteHandler);
 
-	fastify.post('/stories/:storyId/update', story.updateHandler);
+	fastify.post('/stories/:storyId/update/:section', story.updateHandler);
 	fastify.delete('/stories/:storyId', story.deleteHandler);
 	fastify.get('/stories/:storyId', story.getHandler);
 	fastify.put('/stories/:storyId/like', story.likeHandler);
