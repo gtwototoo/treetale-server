@@ -9,7 +9,7 @@ export interface IUserPublic {
 	color: TRGB;
 	description: string | null;
 	created: number;
-	subscriptions: Array<number>;
+	subscriptions: number[];
 	name: string;
 	imageUrl: string | null;
 	linkName: string;

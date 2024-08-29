@@ -3,8 +3,8 @@ import type { IStorySchema } from '../models/stories.js';
 import { usersModel, type IUser } from '../models/users.js';
 
 export const loadUsers = async (
-	stories: Array<IStorySchema>,
-): Promise<Array<(IUser & { subscribersCount: number }) | null>> => {
+	stories: IStorySchema[],
+): Promise<((IUser & { subscribersCount: number }) | null)[]> => {
 	return await Promise.all(
 		[...new Set(stories.map(({ userId }) => userId))].map(
 			async (userId: number) => {

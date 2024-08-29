@@ -1,11 +1,11 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { FilterQuery } from 'mongoose';
 import { pluralize } from 'pluralize-ru-ts';
-import { STORY_PUBLIC } from '../constants.js';
-import { storiesModel, type IStorySchema } from '../models/stories.js';
-import { usersModel } from '../models/users.js';
-import { loadUsers } from '../utils/load-users.js';
-import { collapseValue } from '../utils/number.js';
+import { STORY_PUBLIC } from '../../constants.js';
+import { storiesModel, type IStorySchema } from '../../models/stories.js';
+import { usersModel } from '../../models/users.js';
+import { loadUsers } from '../../utils/loadUsers.js';
+import { collapseValue } from '../../utils/number.js';
 
 interface ICategory {
 	filter: FilterQuery<IStorySchema>;
@@ -14,7 +14,7 @@ interface ICategory {
 }
 
 interface IReadyCategory extends Omit<ICategory, 'filter'> {
-	stories: Array<IStorySchema>;
+	stories: IStorySchema[];
 }
 
 const STORIES_LIMIT = 10;
@@ -53,7 +53,7 @@ const getStatistic = async () => {
 	]);
 	const totalUsers = await usersModel.countDocuments();
 
-	const metrics: Array<{ value: string; title: string }> = [
+	const metrics: { value: string; title: string }[] = [
 		correctMetric('users', totalUsers, 'читатель', 'читателя', 'читателей'),
 		correctMetric(
 			'likes',
@@ -78,7 +78,7 @@ async function getHandler(
 	_: FastifyRequest,
 	reply: FastifyReply,
 ): Promise<void> {
-	const categories: Array<ICategory> = [
+	const categories: ICategory[] = [
 		{
 			id: 'news',
 			title: 'Новинки',
@@ -100,7 +100,7 @@ async function getHandler(
 		},
 	];
 
-	const categoryStories: Array<IReadyCategory> = [];
+	const categoryStories: IReadyCategory[] = [];
 
 	for (const { title, filter, id } of categories) {
 		const stories = await storiesModel

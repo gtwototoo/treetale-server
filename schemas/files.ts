@@ -1,5 +1,5 @@
 import { ObjectSchema, object, string } from 'yup';
-import type { IStoryFile, TFileType } from '../handlers/s3.js';
+import type { IStoryFile, TFileType } from '../handlers/s3/types.js';
 
 export type TAllowedFolders = 'avatars' | 'frames' | 'stories';
 

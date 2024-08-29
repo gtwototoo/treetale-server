@@ -1,34 +1,20 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { authLinksModel, usersModel } from '../models/index.js';
+import { authLinksModel, usersModel } from '../../models/index.js';
 
 import { randomUUID } from 'node:crypto';
 import type { ValidationError } from 'yup';
-import { useUser } from '../hooks.js';
-import { reuseSessionSchema } from '../schemas/session.js';
-import { throwError } from '../utils/error.js';
+import { useUser } from '../../hooks.js';
+import { reuseSessionSchema } from '../../schemas/session.js';
+import { throwError } from '../../utils/error.js';
 
-interface IBodyCode {
+interface BodyCode {
 	Body: {
 		code: string;
 	};
 }
 
-async function getSessionHandler(
-	request: FastifyRequest,
-	reply: FastifyReply,
-): Promise<void> {
-	const user = await useUser(request);
-
-	reply.send({
-		error: false,
-		message: {
-			user,
-		},
-	});
-}
-
-async function useSessionHandler(
-	request: FastifyRequest<IBodyCode>,
+export async function useHandler(
+	request: FastifyRequest<BodyCode>,
 	reply: FastifyReply,
 ): Promise<void> {
 	if (await useUser(request)) {
@@ -86,8 +72,3 @@ async function useSessionHandler(
 		},
 	});
 }
-
-export const session = {
-	getSessionHandler,
-	useSessionHandler,
-};

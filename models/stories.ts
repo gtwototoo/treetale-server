@@ -44,7 +44,7 @@ export interface IStoryFramePublic {
 	imageUrl: string | null;
 	soundUrl: string | null;
 	text: string;
-	choices: Array<IFrameChoice>;
+	choices: IFrameChoice[];
 }
 
 export interface IStoryFrame extends IStoryFramePublic {
@@ -52,7 +52,7 @@ export interface IStoryFrame extends IStoryFramePublic {
 	x: number;
 	y: number;
 	hidden: boolean;
-	modificators: Array<IFrameModificator>;
+	modificators: IFrameModificator[];
 }
 
 export type IAllowedVariables = 'Строка' | 'Число' | 'Логика';
@@ -66,7 +66,7 @@ export interface IStoryVars {
 }
 
 export interface INote {
-	tags: Array<string>;
+	tags: string[];
 	text: string;
 }
 
@@ -80,17 +80,17 @@ export interface IStorySchema {
 	imageUrl: string | null;
 	title: string | null;
 	description: string | null;
-	tags: Array<string>;
+	tags: string[];
 	color: TRGB;
 	genre: TGenre;
 	status: TStoryStatus;
 	darkTheme: boolean;
-	vars: Array<IStoryVars>;
-	notes: Array<INote>;
-	frames: Array<IStoryFrame>;
+	vars: IStoryVars[];
+	notes: INote[];
+	frames: IStoryFrame[];
 	offset: IStoryOffset;
 	zoom: number;
-	likes: Array<number>;
+	likes: number[];
 	created: number;
 	updated: number;
 	published?: number;

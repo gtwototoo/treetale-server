@@ -1,7 +1,7 @@
 import type { FastifyReply } from 'fastify';
-import { storiesModel } from '../models/index.js';
-import { throwError } from '../utils/error.js';
-import type { IStoryFile } from './s3.js';
+import { storiesModel } from '../../models/index.js';
+import { throwError } from '../../utils/error.js';
+import type { IStoryFile } from './types.js';
 
 export async function validateSA(
 	upload: boolean,

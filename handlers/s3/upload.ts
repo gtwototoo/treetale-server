@@ -1,21 +1,17 @@
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { fileSchema, type TAllowedFolders } from '../schemas/files.js';
+import { fileSchema, type TAllowedFolders } from '../../schemas/files.js';
 
+import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import FormData from 'form-data';
 import type { ValidationError } from 'yup';
-import { useUser } from '../hooks.js';
-import { storiesModel } from '../models/index.js';
-import { throwError } from '../utils/error.js';
-import { validateSA } from './_images-validation.js';
+import { useUser } from '../../hooks.js';
+import { storiesModel } from '../../models/index.js';
+import { throwError } from '../../utils/error.js';
+import { validateSA } from './imagesValidation.js';
+import type { IStoryFile, TFileType } from './types.js';
 
-export type TFileType = 'image' | 'sound';
-
-export interface IStoryFile {
-	storyId?: string;
-	frameId?: string;
-	folder: TAllowedFolders;
-	type: TFileType;
+interface QuerystringFile {
+	Querystring: IStoryFile;
 }
 
 const S3 = new S3Client({
@@ -26,19 +22,6 @@ const S3 = new S3Client({
 		secretAccessKey: process.env.CLOUDFLARE_SECRET_ACCESS_KEY!,
 	},
 });
-
-// async function deletePhoto(folderName: TFolderName, fileName: string) {
-// 	if (!folderName || !fileName) return;
-
-// 	const key = `${folderName}/${fileName}.jpg`;
-
-// 	const deleteCommand = new DeleteObjectCommand({
-// 		Bucket: process.env.CLOUDFLARE_BUCKET_NAME!,
-// 		Key: key,
-// 	});
-
-// 	await S3.send(deleteCommand);
-// }
 
 async function uploadFile(
 	type: TFileType,
@@ -63,10 +46,8 @@ async function uploadFile(
 	return `${process.env.CLOUDFLARE_BUCKET_URL}/${key}`;
 }
 
-async function uploadFileHandler(
-	request: FastifyRequest<{
-		Querystring: IStoryFile;
-	}>,
+export async function uploadHandler(
+	request: FastifyRequest<QuerystringFile>,
 	reply: FastifyReply,
 ): Promise<void> {
 	const { folder, storyId, frameId, type } = request.query;
@@ -161,75 +142,3 @@ async function uploadFileHandler(
 		},
 	});
 }
-
-async function deleteFileHandler(
-	request: FastifyRequest<{
-		Body: IStoryFile;
-	}>,
-	reply: FastifyReply,
-): Promise<void> {
-	const user = await useUser(request);
-
-	if (!user) return throwError(reply, 401);
-
-	try {
-		await fileSchema.validate(request.body);
-	} catch (error) {
-		return throwError(reply, 400, (error as ValidationError).errors[0]);
-	}
-
-	const { folder, storyId, frameId, type } = request.body;
-
-	// await deleteImagesModel.create({
-	// 	fileUrl: id,
-	// });
-
-	if (folder === 'avatars') {
-		user.imageUrl = null;
-
-		await user.save();
-	}
-
-	if (folder === 'frames' || folder === 'stories') {
-		const story = await validateSA(
-			false,
-			{ folder, storyId, frameId, type },
-			reply,
-		);
-
-		if (!story) {
-			return throwError(reply, 400, 'История не найдена');
-		}
-
-		if (folder === 'stories') {
-			story.imageUrl = null;
-
-			await story.save();
-		}
-
-		if (folder === 'frames' && frameId) {
-			const setString =
-				type === 'image' ? 'frames.$.imageUrl' : 'frames.$.soundUrl';
-
-			await storiesModel.updateOne(
-				{
-					'frames.frameId': +frameId,
-				},
-				{
-					$set: {
-						[setString]: null,
-					},
-				},
-			);
-		}
-	}
-
-	reply.send({
-		error: false,
-	});
-}
-
-export const s3 = {
-	uploadFileHandler,
-	deleteFileHandler,
-};

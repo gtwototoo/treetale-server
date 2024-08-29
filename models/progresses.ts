@@ -10,7 +10,7 @@ export interface IProgressData {
 	storyId: number;
 	version: string;
 	readerId: number;
-	choices: Array<IProgress>;
+	choices: IProgress[];
 	started?: number;
 	updated?: number;
 }
