@@ -47,6 +47,13 @@ export interface IStoryFramePublic {
 	choices: IFrameChoice[];
 }
 
+export interface IStoryComment {
+	commentId: number;
+	x: number;
+	y: number;
+	text: string;
+}
+
 export interface IStoryFrame extends IStoryFramePublic {
 	title: string;
 	x: number;
@@ -88,6 +95,7 @@ export interface IStorySchema {
 	vars: IStoryVars[];
 	notes: INote[];
 	frames: IStoryFrame[];
+	comments: IStoryComment[];
 	offset: IStoryOffset;
 	zoom: number;
 	likes: number[];
@@ -196,6 +204,27 @@ const storiesSchema = new mongoose.Schema<IStorySchema>({
 			value: {
 				type: String,
 				default: null,
+			},
+		},
+	],
+	comments: [
+		{
+			_id: false,
+			commentId: {
+				type: Number,
+				required: true,
+			},
+			x: {
+				type: Number,
+				default: 0,
+			},
+			y: {
+				type: Number,
+				default: 0,
+			},
+			text: {
+				type: String,
+				default: '',
 			},
 		},
 	],

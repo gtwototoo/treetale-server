@@ -4,6 +4,7 @@ import { useUser } from '../../hooks.js';
 import {
 	deleteFilesModel,
 	type INote,
+	type IStoryComment,
 	type IStoryFrame,
 	type IStoryOffset,
 	type IStoryVars,
@@ -43,6 +44,7 @@ interface IEditNotes {
 
 interface IEditArea {
 	frames: IStoryFrame[];
+	comments: IStoryComment[];
 	offset: IStoryOffset;
 	zoom: number;
 }
@@ -147,7 +149,7 @@ export async function updateHandler(
 
 		story.vars = vars;
 	} else if (section === 'area') {
-		const { frames, offset, zoom } = request.body;
+		const { frames, offset, zoom, comments } = request.body;
 
 		sanitizeText(frames);
 
@@ -167,6 +169,7 @@ export async function updateHandler(
 			}
 		}
 
+		story.comments = comments;
 		story.frames = frames;
 		story.offset = offset;
 		story.zoom = zoom;

@@ -1,6 +1,7 @@
 import { array, number, object, string } from 'yup';
 
 import { GENRES_LIST } from '../constants.js';
+import { commentSchema } from './comment.js';
 import { frameSchema } from './frame.js';
 import { colorSchema } from './index.js';
 
@@ -24,6 +25,7 @@ export const editInformationSchema = object({
 
 export const editAreaSchema = object({
 	frames: array().of(frameSchema).required(),
+	comments: array().of(commentSchema).required(),
 	offset: object({
 		x: number().required(),
 		y: number().required(),
