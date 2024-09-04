@@ -10,6 +10,7 @@ import {
 	type IStoryVars,
 	storiesModel,
 	type TGenre,
+	type TStoryFormat,
 	type TStoryStatus,
 } from '../../models/index.js';
 import { contrastText, type TRGB } from '../../utils/contrast.js';
@@ -30,6 +31,7 @@ interface IEditInformation {
 	description: string | null;
 	tags: string[];
 	color: TRGB;
+	format: TStoryFormat;
 	status: TStoryStatus;
 	genre: TGenre;
 }
@@ -124,13 +126,14 @@ export async function updateHandler(
 	}
 
 	if (section === 'info') {
-		const { title, description, tags, color, genre } = request.body;
+		const { title, description, tags, color, genre, format } = request.body;
 
 		const cleanDescription = description
 			? DOMPurify.sanitize(description)
 			: description;
 
 		story.title = title;
+		story.format = format;
 		story.description = cleanDescription;
 		story.tags = tags;
 		story.color = color.length

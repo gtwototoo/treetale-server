@@ -42,6 +42,8 @@ export const AUTH_LINKS_CODE_LENGTH = 64;
 
 export const STORIES_MAX_DRAFTS = 10;
 
+export const FORMAT_LIST = ['canvas', 'frames', 'novella'] as const;
+
 export const GENRES_LIST = [
 	'horror',
 	'humor',

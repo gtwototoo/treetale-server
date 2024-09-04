@@ -1,11 +1,12 @@
 import { array, number, object, string } from 'yup';
 
-import { GENRES_LIST } from '../constants.js';
+import { FORMAT_LIST, GENRES_LIST } from '../constants.js';
 import { commentSchema } from './comment.js';
 import { frameSchema } from './frame.js';
 import { colorSchema } from './index.js';
 
 export const editInformationPublishSchema = object({
+	format: string().oneOf(FORMAT_LIST).required(),
 	title: string().min(4).max(50),
 	description: string().min(10).max(500),
 	genre: string().oneOf(GENRES_LIST),
@@ -15,6 +16,7 @@ export const editInformationPublishSchema = object({
 }).required();
 
 export const editInformationSchema = object({
+	format: string().oneOf(FORMAT_LIST).required(),
 	title: string().nullable().max(50),
 	description: string().nullable().max(500),
 	genre: string().oneOf(GENRES_LIST).nullable(),

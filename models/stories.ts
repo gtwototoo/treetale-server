@@ -79,11 +79,14 @@ export interface INote {
 
 export type TGenre = (typeof GENRES_LIST)[number];
 
+export type TStoryFormat = 'canvas' | 'frames' | 'novella';
+
 export interface IStorySchema {
 	_id: string;
 	storyId: number;
 	userId: number;
 	version: string;
+	format: TStoryFormat;
 	imageUrl: string | null;
 	title: string | null;
 	description: string | null;
@@ -160,6 +163,10 @@ const storiesSchema = new mongoose.Schema<IStorySchema>({
 	status: {
 		type: String,
 		default: 'draft',
+	},
+	format: {
+		type: String,
+		default: 'canvas',
 	},
 	genre: {
 		type: String,
