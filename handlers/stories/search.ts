@@ -11,6 +11,7 @@ import { loadUsers } from '../../utils/loadUsers.js';
 interface SearchQuery {
 	Querystring: {
 		row: string;
+		format?: string;
 		genres: string;
 	};
 }
@@ -18,6 +19,7 @@ interface SearchQuery {
 interface StoriesFilter {
 	title?: { $regex: string; $options: string };
 	status: TStoryStatus;
+	format?: string;
 	genre?: { $in: TGenre[] };
 }
 
@@ -25,7 +27,7 @@ export async function searchHandler(
 	request: FastifyRequest<SearchQuery>,
 	reply: FastifyReply,
 ): Promise<void> {
-	const { row, genres } = request.query;
+	const { row, genres, format } = request.query;
 
 	const filter: StoriesFilter = {
 		status: 'published',
@@ -37,6 +39,10 @@ export async function searchHandler(
 
 	if (genres) {
 		filter.genre = { $in: genres.split(',') as TGenre[] };
+	}
+
+	if (format) {
+		filter.format = format;
 	}
 
 	const stories = await storiesModel.find(filter).select(STORY_PUBLIC).lean();
