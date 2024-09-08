@@ -7,5 +7,6 @@ export const choiceSchema: ObjectSchema<IFrameChoice> = object({
 	choiceId: number().integer().required(),
 	frameId: number().integer().nullable().optional(),
 	asInput: boolean().default(false),
+	inputText: string().max(TEXT_MAX_LENGTH).default(''),
 	text: string().max(TEXT_MAX_LENGTH).default(''),
 });

@@ -310,6 +310,10 @@ const storiesSchema = new mongoose.Schema<IStorySchema>({
 						type: Boolean,
 						default: false,
 					},
+					inputText: {
+						type: String,
+						default: '',
+					},
 					frameId: {
 						type: Number,
 						default: null,
