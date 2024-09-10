@@ -94,7 +94,7 @@ export async function signInHandler(
 		регистрировались на нашем сервисе — удалите или проигнорируйте это
 		письмо.`;
 		const emailButtonText = user ? 'Авторизоваться' : 'Зарегистрироваться';
-		const emailImg = `${process.env.TREETALE_CLIENT_URL}/full-logo.png`;
+		const emailImg = `${process.env.EMAIL_TEMPLATE_CLIENT_URL}/fulllogo.png`;
 		const subject = user
 			? 'Подтверждение входа на TREETALE'
 			: 'Завершение регистрации на TREETALE';
