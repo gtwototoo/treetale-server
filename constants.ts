@@ -1,5 +1,7 @@
 import type { CookieSerializeOptions } from '@fastify/cookie';
 import ms from 'ms';
+import type { IStorySchema } from './models/stories.js';
+import type { IUser } from './models/users.js';
 import type { TRGB } from './utils/contrast.js';
 import { isProduction } from './utils/index.js';
 
@@ -7,20 +9,38 @@ export const UPLOAD_MAX_FILE_SIZE = 20971520; // 20mb
 
 export const DEFAULT_COLOR: TRGB = [254, 215, 170];
 
-export const USER_PUBLIC = {
-	_id: 0,
-	sessionId: 0,
-	email: 0,
-	role: 0,
+export const USER_PUBLIC: Partial<{
+	[key in keyof IUser]: number;
+}> = {
+	userId: 1,
+	color: 1,
+	description: 1,
+	created: 1,
+	subscriptions: 1,
+	name: 1,
+	imageUrl: 1,
+	linkName: 1,
 };
 
-export const STORY_PUBLIC = {
-	_id: 0,
-	zoom: 0,
-	offset: 0,
-	frames: 0,
-	vars: 0,
-	notes: 0,
+export const STORY_PUBLIC: Partial<{
+	[key in keyof IStorySchema]: number;
+}> = {
+	storyId: 1,
+	title: 1,
+	userId: 1,
+	version: 1,
+	imageUrl: 1,
+	description: 1,
+	tags: 1,
+	color: 1,
+	format: 1,
+	genre: 1,
+	status: 1,
+	darkTheme: 1,
+	likes: 1,
+	created: 1,
+	updated: 1,
+	published: 1,
 };
 
 export const COOKIE_OPTIONS: CookieSerializeOptions = {

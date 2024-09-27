@@ -62,13 +62,18 @@ export interface IStoryFrame extends IStoryFramePublic {
 	modificators: IFrameModificator[];
 }
 
-export type IAllowedVariables = 'Строка' | 'Число' | 'Логика';
+export type TAllowedVariables = 'Строка' | 'Число' | 'Логика';
 
-export type TStoryStatus = 'draft' | 'review' | 'published';
+export type TStoryStatus =
+	| 'draft'
+	| 'review'
+	| 'published'
+	| 'current'
+	| 'archived';
 
 export interface IStoryVars {
 	name: string | null;
-	expect: IAllowedVariables;
+	expect: TAllowedVariables;
 	value: string | null;
 }
 

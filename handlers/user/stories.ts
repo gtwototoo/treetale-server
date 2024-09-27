@@ -21,12 +21,14 @@ export async function storiesHandler(
 		return throwError(reply, 401);
 	}
 
+	const adminUser = user?.role === 'admin' || user?.role === 'moderator';
+
 	let stories: IStorySchema[];
 	let progresses;
 
 	switch (request.query.type) {
 		case 'moderated':
-			if (user.role !== 'admin' && user.role !== 'moderator') {
+			if (!adminUser) {
 				return;
 			}
 
@@ -41,6 +43,7 @@ export async function storiesHandler(
 		case 'liked':
 			stories = await storiesModel
 				.find({
+					status: 'published',
 					likes: {
 						$in: [user.userId],
 					},
@@ -51,6 +54,9 @@ export async function storiesHandler(
 		case 'viewed':
 			progresses = await progressModel
 				.find({
+					status: {
+						$in: ['archived', 'current'],
+					},
 					readerId: user.userId,
 				})
 				.select({
@@ -69,7 +75,10 @@ export async function storiesHandler(
 			break;
 		default:
 			stories = await storiesModel
-				.find({ userId: user.userId })
+				.find({
+					userId: user.userId,
+					status: { $nin: ['archived', 'current'] },
+				})
 				.select(STORY_PUBLIC)
 				.sort({
 					created: 'desc',

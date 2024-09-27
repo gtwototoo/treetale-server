@@ -1,12 +1,12 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { useUser } from '../../hooks.js';
 
-import { progressModel, type IProgressData } from '../../models/progresses.js';
+import { progressModel } from '../../models/progresses.js';
 import { storiesModel } from '../../models/stories.js';
 import { throwError } from '../../utils/error.js';
 
 import find from 'lodash/find.js';
-import { USER_PUBLIC } from '../../constants.js';
+import { STORY_PUBLIC, USER_PUBLIC } from '../../constants.js';
 import { type IProgress } from '../../models/progresses.js';
 import {
 	type IStoryFrame,
@@ -57,8 +57,9 @@ const availableFrames = (
 
 const readingInfo = async (
 	story: IStorySchema,
+	currentVersion: string,
 	progressStages: IProgress[],
-	version: string,
+	progressVersion: string,
 	updated: number,
 ) => {
 	const { frames, ...info } = story;
@@ -78,12 +79,29 @@ const readingInfo = async (
 
 	return {
 		author: { ...author, subscribersCount },
-		version,
+		currentVersion,
+		progressVersion,
 		updated,
 		story: info,
 		frames: availableFrames(frames, progressStages),
 		progress: progressStages,
 	};
+};
+
+const getProgress = async (storyId: string, userId?: number) => {
+	if (!userId) {
+		return null;
+	}
+
+	return await progressModel
+		.findOne({
+			readerId: userId,
+			storyId,
+		})
+		.select({
+			_id: 0,
+		})
+		.lean();
 };
 
 export async function getHandler(
@@ -92,43 +110,40 @@ export async function getHandler(
 ): Promise<void> {
 	const { storyId } = request.params;
 	const user = await useUser(request);
-	const story = await storiesModel
-		.findOne({
+
+	let progress = await getProgress(storyId, user?.userId);
+
+	const stories = await storiesModel
+		.find({
 			storyId,
-			status: 'published',
 		})
-		.select({
-			_id: 0,
-			zoom: 0,
-			offset: 0,
-			notes: 0,
-		})
+		.select({ ...STORY_PUBLIC, vars: 1, frames: 1 })
 		.lean();
 
-	if (!story) {
+	const currentStory = stories.find(({ status }) => status === 'current');
+	const archivedStory = stories.find(
+		({ status, version }) =>
+			status === 'archived' && version === progress?.version,
+	);
+
+	if (!archivedStory && progress?.archived) {
+		progress = null;
+	}
+
+	if (!(currentStory || archivedStory)) {
 		return throwError(reply, 404, 'История не найдена');
 	}
 
-	let progress: IProgressData | null = null;
-
-	if (user) {
-		progress = await progressModel
-			.findOne({
-				readerId: user.userId,
-				storyId: story.storyId,
-			})
-			.select({
-				_id: 0,
-			})
-			.lean();
-	}
+	const displayedStory = archivedStory! || currentStory!;
+	const currentVersion = currentStory?.version || 'Архив';
 
 	reply.send({
 		error: false,
 		message: await readingInfo(
-			story,
+			displayedStory,
+			currentVersion,
 			progress?.choices || [],
-			progress?.version || story.version,
+			progress?.version || currentVersion,
 			progress?.updated || Date.now(),
 		),
 	});

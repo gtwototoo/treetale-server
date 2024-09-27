@@ -13,7 +13,7 @@ export async function getHandler(
 	request: FastifyRequest<ParamsStoryId>,
 	reply: FastifyReply,
 ): Promise<void> {
-	interface IFilter {
+	interface StoryFilter {
 		storyId: string;
 		userId?: number;
 	}
@@ -25,11 +25,13 @@ export async function getHandler(
 		return throwError(reply, 401);
 	}
 
-	const filter: IFilter = {
+	const filter: StoryFilter = {
 		storyId,
 	};
 
-	if (user && user.role !== 'admin' && user.role !== 'moderator') {
+	const adminUser = user?.role === 'admin' || user?.role === 'moderator';
+
+	if (user && !adminUser) {
 		filter.userId = user.userId;
 	}
 

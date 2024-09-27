@@ -119,6 +119,9 @@ export async function updateHandler(
 	const story = await storiesModel.findOne({
 		storyId: +storyId,
 		userId: user.userId,
+		status: {
+			$nin: ['archived', 'current'],
+		},
 	});
 
 	if (!story) {

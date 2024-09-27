@@ -26,6 +26,7 @@ export async function updateOrCreateHandler(
 	reply: FastifyReply,
 ): Promise<void> {
 	const { storyId } = request.params;
+	const { choiceId } = request.body;
 	const user = await useUser(request);
 
 	if (!user) {
@@ -38,46 +39,33 @@ export async function updateOrCreateHandler(
 		return throwError(reply, 400, (error as ValidationError).errors[0]);
 	}
 
-	const { choiceId } = request.body;
+	const progress = await progressModel
+		.findOne({
+			storyId,
+			readerId: user.userId,
+		})
+		.lean();
 
-	const story = await storiesModel.findOne({
+	const storyFilter: {
+		storyId: string;
+		version?: string;
+	} = {
 		storyId,
-	});
+	};
+
+	if (progress?.archived) {
+		storyFilter.version = progress.version;
+	}
+
+	const story = await storiesModel.findOne(storyFilter).lean();
 
 	if (!story) {
 		return throwError(reply, 404, 'История не найдена');
 	}
 
-	const progressInfo = {
-		readerId: user.userId,
-		storyId: story.storyId,
-		version: story.version,
-	};
+	const progressStages: IProgress[] = progress?.choices || [];
 
-	const progress = await progressModel.findOne(progressInfo).lean();
-
-	if (!progress) {
-		const currentFrame = story.frames[0];
-		const currentChoice = find(currentFrame.choices, { choiceId });
-
-		if (!currentChoice?.frameId) {
-			return throwError(reply, 401, 'У варианта выбора отсутствует блок');
-		}
-
-		const progressStages: IProgress[] = [
-			{
-				frameId: currentFrame.frameId,
-				choiceId,
-				nextFrameId: currentChoice.frameId,
-			},
-		];
-
-		await progressModel.create({
-			...progressInfo,
-			choices: progressStages,
-		});
-	} else {
-		const progressStages: IProgress[] = progress.choices;
+	if (progress) {
 		const currentFrame = find(story.frames, {
 			frameId: last(progressStages)?.nextFrameId,
 		});
@@ -96,15 +84,41 @@ export async function updateOrCreateHandler(
 			return throwError(reply, 401, 'У варианта выбора отсутствует блок');
 		}
 
-		await progressModel.updateOne(progressInfo, {
-			updated: Date.now(),
-			$push: {
-				choices: {
-					frameId: currentFrame.frameId,
-					choiceId,
-					nextFrameId: currentChoice.frameId,
+		await progressModel.updateOne(
+			{
+				readerId: user.userId,
+				storyId: story.storyId,
+			},
+			{
+				updated: Date.now(),
+				$push: {
+					choices: {
+						frameId: currentFrame.frameId,
+						choiceId,
+						nextFrameId: currentChoice.frameId,
+					},
 				},
 			},
+		);
+	} else {
+		const currentFrame = story.frames[0];
+		const currentChoice = find(currentFrame.choices, { choiceId });
+
+		if (!currentChoice?.frameId) {
+			return throwError(reply, 401, 'У варианта выбора отсутствует блок');
+		}
+
+		progressStages.push({
+			frameId: currentFrame.frameId,
+			choiceId,
+			nextFrameId: currentChoice.frameId,
+		});
+
+		await progressModel.create({
+			readerId: user.userId,
+			storyId: story.storyId,
+			version: story.version,
+			choices: progressStages,
 		});
 	}
 

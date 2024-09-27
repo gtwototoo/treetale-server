@@ -25,13 +25,16 @@ export async function reviewRequestHandler(
 	const story = await storiesModel.findOne({
 		storyId,
 		userId: user.userId,
+		status: {
+			$nin: ['archived', 'current'],
+		},
 	});
 
 	if (!story) {
 		return throwError(reply, 404, 'История не найдена');
 	}
 
-	const { title, description, genre, imageUrl, tags, color } =
+	const { title, description, genre, imageUrl, tags, color, format } =
 		story.toObject();
 
 	try {
@@ -42,9 +45,14 @@ export async function reviewRequestHandler(
 			imageUrl,
 			tags,
 			color,
+			format,
 		});
 	} catch (error) {
 		return throwError(reply, 400, (error as ValidationError).errors[0]);
+	}
+
+	if (story.status === 'published') {
+		await storiesModel.deleteOne({ storyId, status: 'current' });
 	}
 
 	story.status = story.status === 'draft' ? 'review' : 'draft';
