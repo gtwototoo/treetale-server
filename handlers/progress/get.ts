@@ -11,7 +11,6 @@ import { type IProgress } from '../../models/progresses.js';
 import {
 	type IStoryFrame,
 	type IStoryFramePublic,
-	type IStorySchema,
 } from '../../models/stories.js';
 import { usersModel, type IUserPublic } from '../../models/users.js';
 
@@ -55,37 +54,21 @@ const availableFrames = (
 	return available;
 };
 
-const readingInfo = async (
-	story: IStorySchema,
-	currentVersion: string,
-	progressStages: IProgress[],
-	progressVersion: string,
-	updated: number,
-) => {
-	const { frames, ...info } = story;
-
+const getAuthor = async (userId: number) => {
 	const author: IUserPublic | null = await usersModel
 		.findOne({
-			userId: story.userId,
+			userId,
 		})
 		.select(USER_PUBLIC)
 		.lean();
 
 	const subscribersCount = await usersModel.countDocuments({
 		subscriptions: {
-			$in: [story.userId],
+			$in: [userId],
 		},
 	});
 
-	return {
-		author: { ...author, subscribersCount },
-		currentVersion,
-		progressVersion,
-		updated,
-		story: info,
-		frames: availableFrames(frames, progressStages),
-		progress: progressStages,
-	};
+	return { ...author, subscribersCount };
 };
 
 const getProgress = async (storyId: string, userId?: number) => {
@@ -126,7 +109,7 @@ export async function getHandler(
 			status === 'archived' && version === progress?.version,
 	);
 
-	if (!archivedStory && progress?.archived) {
+	if (!archivedStory && progress?.isArchived) {
 		progress = null;
 	}
 
@@ -137,14 +120,19 @@ export async function getHandler(
 	const displayedStory = archivedStory! || currentStory!;
 	const currentVersion = currentStory?.version || 'Архив';
 
+	const { frames, ...info } = displayedStory;
+
 	reply.send({
 		error: false,
-		message: await readingInfo(
-			displayedStory,
+		message: {
+			author: await getAuthor(displayedStory.userId),
 			currentVersion,
-			progress?.choices || [],
-			progress?.version || currentVersion,
-			progress?.updated || Date.now(),
-		),
+			progressId: progress?.progressId || 0,
+			progressVersion: progress?.version || currentVersion,
+			updated: progress?.updated || Date.now(),
+			story: info,
+			frames: availableFrames(frames, progress?.choices || []),
+			choices: progress?.choices || [],
+		},
 	});
 }

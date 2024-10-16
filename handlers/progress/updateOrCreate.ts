@@ -53,7 +53,7 @@ export async function updateOrCreateHandler(
 		storyId,
 	};
 
-	if (progress?.archived) {
+	if (progress?.isArchived) {
 		storyFilter.version = progress.version;
 	}
 
@@ -104,6 +104,17 @@ export async function updateOrCreateHandler(
 		const currentFrame = story.frames[0];
 		const currentChoice = find(currentFrame.choices, { choiceId });
 
+		const newProgressId =
+			((
+				await progressModel.findOne(
+					{},
+					{},
+					{
+						sort: { progressId: -1 },
+					},
+				)
+			)?.progressId || 0) + 1;
+
 		if (!currentChoice?.frameId) {
 			return throwError(reply, 401, 'У варианта выбора отсутствует блок');
 		}
@@ -115,6 +126,7 @@ export async function updateOrCreateHandler(
 		});
 
 		await progressModel.create({
+			progressId: newProgressId,
 			readerId: user.userId,
 			storyId: story.storyId,
 			version: story.version,

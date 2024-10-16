@@ -31,7 +31,7 @@ export async function createHandler(
 				{},
 				{},
 				{
-					sort: { created: -1 },
+					sort: { storyId: -1 },
 				},
 			)
 		)?.storyId || 0) + 1;

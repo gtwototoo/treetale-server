@@ -30,6 +30,7 @@ const getStatistic = async (user: IUser) => {
 		(await storiesModel
 			.find({
 				userId: user.userId,
+				status: 'current',
 			})
 			.select(STORY_PUBLIC)
 			.lean()) || [];

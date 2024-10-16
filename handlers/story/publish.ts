@@ -85,7 +85,7 @@ export async function publishHandler(
 					storyId,
 				},
 				{
-					archived: true,
+					isArchived: true,
 				},
 			);
 		}

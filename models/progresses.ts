@@ -7,21 +7,27 @@ export interface IProgress {
 }
 
 export interface IProgressData {
+	progressId: number;
 	storyId: number;
 	version: string;
 	readerId: number;
 	choices: IProgress[];
-	archived: boolean;
+	isArchived: boolean;
+	isEnded: boolean;
 	started?: number;
 	updated?: number;
 }
 
 const progressSchema = new mongoose.Schema<IProgressData>(
 	{
+		progressId: {
+			type: Number,
+			required: true,
+		},
 		storyId: Number,
 		readerId: Number,
 		choices: Array,
-		archived: {
+		isArchived: {
 			type: Boolean,
 			default: false,
 		},
@@ -36,6 +42,10 @@ const progressSchema = new mongoose.Schema<IProgressData>(
 		version: {
 			type: String,
 			default: '1.0',
+		},
+		isEnded: {
+			type: Boolean,
+			default: false,
 		},
 	},
 	{
