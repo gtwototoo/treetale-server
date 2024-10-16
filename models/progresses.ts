@@ -43,10 +43,6 @@ const progressSchema = new mongoose.Schema<IProgressData>(
 			type: String,
 			default: '1.0',
 		},
-		isEnded: {
-			type: Boolean,
-			default: false,
-		},
 	},
 	{
 		versionKey: false,
