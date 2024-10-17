@@ -24,15 +24,16 @@ export async function deleteHandler(
 	const progressInfo = {
 		readerId: user.userId,
 		storyId,
+		resultId: null,
 	};
 
-	const story = await progressModel.findOne(progressInfo);
+	const progress = await progressModel.findOne(progressInfo);
 
-	if (!story) {
-		return throwError(reply, 404, 'История не найдена');
+	if (!progress) {
+		return throwError(reply, 404, 'Прогресс не найден');
 	}
 
-	await story.deleteOne();
+	await progress.deleteOne();
 
 	reply.send({
 		error: false,

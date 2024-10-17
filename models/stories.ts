@@ -120,6 +120,95 @@ export type IDocumentStories =
 			}>)
 	| null;
 
+export const frameSchema = new mongoose.Schema<IStoryFrame>({
+	frameId: {
+		type: Number,
+		required: true,
+	},
+	modificators: [
+		{
+			_id: false,
+			type: {
+				type: String,
+				default: 'logic',
+			},
+			modificatorId: {
+				type: Number,
+				required: true,
+			},
+			choiceId: {
+				type: Number,
+				default: null,
+			},
+			variable: {
+				type: String,
+				default: null,
+			},
+			value: {
+				type: String,
+				default: null,
+			},
+			symbol: {
+				type: String,
+				default: null,
+			},
+		},
+	],
+	imageUrl: {
+		type: String,
+		default: null,
+	},
+	soundUrl: {
+		type: String,
+		default: null,
+	},
+	title: {
+		type: String,
+		default: '',
+	},
+	text: {
+		type: String,
+		default: '',
+	},
+	x: {
+		type: Number,
+		default: 0,
+	},
+	y: {
+		type: Number,
+		default: 0,
+	},
+	hidden: {
+		type: Boolean,
+		default: false,
+	},
+	choices: [
+		{
+			_id: false,
+			choiceId: {
+				type: Number,
+				required: true,
+			},
+			asInput: {
+				type: Boolean,
+				default: false,
+			},
+			inputText: {
+				type: String,
+				default: '',
+			},
+			frameId: {
+				type: Number,
+				default: null,
+			},
+			text: {
+				type: String,
+				default: '',
+			},
+		},
+	],
+});
+
 const storiesSchema = new mongoose.Schema<IStorySchema>({
 	storyId: {
 		type: Number,
@@ -240,97 +329,7 @@ const storiesSchema = new mongoose.Schema<IStorySchema>({
 			},
 		},
 	],
-	frames: [
-		{
-			_id: false,
-			frameId: {
-				type: Number,
-				required: true,
-			},
-			modificators: [
-				{
-					_id: false,
-					type: {
-						type: String,
-						default: 'logic',
-					},
-					modificatorId: {
-						type: Number,
-						required: true,
-					},
-					choiceId: {
-						type: Number,
-						default: null,
-					},
-					variable: {
-						type: String,
-						default: null,
-					},
-					value: {
-						type: String,
-						default: null,
-					},
-					symbol: {
-						type: String,
-						default: null,
-					},
-				},
-			],
-			imageUrl: {
-				type: String,
-				default: null,
-			},
-			soundUrl: {
-				type: String,
-				default: null,
-			},
-			title: {
-				type: String,
-				default: '',
-			},
-			text: {
-				type: String,
-				default: '',
-			},
-			x: {
-				type: Number,
-				default: 0,
-			},
-			y: {
-				type: Number,
-				default: 0,
-			},
-			hidden: {
-				type: Boolean,
-				default: false,
-			},
-			choices: [
-				{
-					_id: false,
-					choiceId: {
-						type: Number,
-						required: true,
-					},
-					asInput: {
-						type: Boolean,
-						default: false,
-					},
-					inputText: {
-						type: String,
-						default: '',
-					},
-					frameId: {
-						type: Number,
-						default: null,
-					},
-					text: {
-						type: String,
-						default: '',
-					},
-				},
-			],
-		},
-	],
+	frames: [frameSchema],
 	offset: {
 		x: {
 			type: Number,

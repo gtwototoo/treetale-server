@@ -55,7 +55,8 @@ export function routes(
 	fastify.get('/progress/:storyId', progress.getHandler);
 	fastify.delete('/progress/:storyId', progress.deleteHandler);
 
-	fastify.get('/results/:progressId', results.getHandler);
+	fastify.get('/results/:resultId', results.getHandler);
+	fastify.post('/results/:progressId/end', results.setEndHandler);
 
 	done();
 }

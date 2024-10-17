@@ -41,6 +41,7 @@ export async function updateOrCreateHandler(
 
 	const progress = await progressModel
 		.findOne({
+			resultId: null,
 			storyId,
 			readerId: user.userId,
 		})
@@ -86,6 +87,7 @@ export async function updateOrCreateHandler(
 
 		await progressModel.updateOne(
 			{
+				resultId: null,
 				readerId: user.userId,
 				storyId: story.storyId,
 			},

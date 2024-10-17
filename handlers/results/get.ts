@@ -4,30 +4,15 @@ import { progressModel } from '../../models/progresses.js';
 import { storiesModel } from '../../models/stories.js';
 import { throwError } from '../../utils/error.js';
 
-import find from 'lodash/find.js';
-import last from 'lodash/last.js';
 import omit from 'lodash/omit.js';
 import { STORY_PUBLIC, USER_PUBLIC } from '../../constants.js';
-import { type IProgress } from '../../models/progresses.js';
-import { type IStoryFrame } from '../../models/stories.js';
 import { usersModel, type IUserPublic } from '../../models/users.js';
 
-interface ParamsProgressId {
+interface ParamsResultId {
 	Params: {
-		progressId: string;
+		resultId: string;
 	};
 }
-
-const getEndFrame = (frames: IStoryFrame[], progressStages: IProgress[]) => {
-	const lastFrameId = last(progressStages)?.nextFrameId;
-	const frame = find(frames, { frameId: lastFrameId });
-
-	if (!frame || frame?.choices.length) {
-		return null;
-	}
-
-	return frame;
-};
 
 const getAuthor = async (userId: number) => {
 	const author: IUserPublic | null = await usersModel
@@ -46,14 +31,10 @@ const getAuthor = async (userId: number) => {
 	return { ...author, subscribersCount };
 };
 
-const getProgress = async (progressId: string) => {
-	if (!progressId) {
-		return null;
-	}
-
+const getProgress = async (resultId: string) => {
 	return await progressModel
 		.findOne({
-			progressId,
+			resultId,
 		})
 		.select({
 			_id: 0,
@@ -62,14 +43,13 @@ const getProgress = async (progressId: string) => {
 };
 
 export async function getHandler(
-	request: FastifyRequest<ParamsProgressId>,
+	request: FastifyRequest<ParamsResultId>,
 	reply: FastifyReply,
 ): Promise<void> {
-	const { progressId } = request.params;
+	const { resultId } = request.params;
+	const progress = await getProgress(resultId);
 
-	let progress = await getProgress(progressId);
-
-	if (!progress) {
+	if (!progress || !progress.endFrame || !progress.resultId) {
 		return throwError(reply, 404, 'Результаты не найдены');
 	}
 
@@ -86,34 +66,24 @@ export async function getHandler(
 			status === 'archived' && version === progress?.version,
 	);
 
-	if (!archivedStory && progress?.isArchived) {
-		progress = null;
-	}
-
 	if (!(currentStory || archivedStory)) {
 		return throwError(reply, 404, 'История не найдена');
 	}
 
 	const displayedStory = archivedStory! || currentStory!;
-	const endFrame = getEndFrame(displayedStory.frames, progress?.choices || []);
-
-	if (!endFrame) {
-		return throwError(reply, 404, 'История не завершена');
-	}
-
 	const currentVersion = currentStory?.version || 'Архив';
 
 	reply.send({
 		error: false,
 		message: {
-			progressId: progress?.progressId || 0,
+			resultId: progress.resultId,
 			author: await getAuthor(displayedStory.userId),
 			currentVersion,
-			progressVersion: progress?.version || currentVersion,
-			updated: progress?.updated || Date.now(),
+			progressVersion: progress.version,
+			updated: progress.updated,
 			story: omit(displayedStory, 'frames'),
-			endFrame,
-			choicesCount: progress?.choices.length || 0,
+			endFrame: progress.endFrame,
+			choicesCount: progress.choices.length,
 		},
 	});
 }

@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { frameSchema, type IStoryFrame } from './stories.js';
 
 export interface IProgress {
 	choiceId: number;
@@ -13,7 +14,8 @@ export interface IProgressData {
 	readerId: number;
 	choices: IProgress[];
 	isArchived: boolean;
-	isEnded: boolean;
+	resultId?: number;
+	endFrame?: IStoryFrame;
 	started?: number;
 	updated?: number;
 }
@@ -24,6 +26,10 @@ const progressSchema = new mongoose.Schema<IProgressData>(
 			type: Number,
 			required: true,
 		},
+		resultId: {
+			type: Number,
+		},
+		endFrame: frameSchema,
 		storyId: Number,
 		readerId: Number,
 		choices: Array,

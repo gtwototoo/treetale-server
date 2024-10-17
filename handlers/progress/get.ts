@@ -80,6 +80,7 @@ const getProgress = async (storyId: string, userId?: number) => {
 		.findOne({
 			readerId: userId,
 			storyId,
+			resultId: null,
 		})
 		.select({
 			_id: 0,
