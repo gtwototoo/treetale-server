@@ -47,6 +47,7 @@ export function routes(
 	fastify.put('/stories/:storyId/like', story.likeHandler);
 	fastify.put('/stories/:storyId/review', story.reviewRequestHandler);
 	fastify.put('/stories/:storyId/publish', story.publishHandler);
+	fastify.put('/stories/:storyId/unpublish', story.unpublishHandler);
 
 	fastify.put('/stories/create', stories.createHandler);
 	fastify.get('/stories/search', stories.searchHandler);

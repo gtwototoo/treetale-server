@@ -3,6 +3,7 @@ import { getHandler } from './get.js';
 import { likeHandler } from './like.js';
 import { publishHandler } from './publish.js';
 import { reviewRequestHandler } from './reviewRequest.js';
+import { unpublishHandler } from './unpublish.js';
 import { updateHandler } from './update.js';
 
 export const story = {
@@ -12,4 +13,5 @@ export const story = {
 	publishHandler,
 	reviewRequestHandler,
 	updateHandler,
+	unpublishHandler,
 };

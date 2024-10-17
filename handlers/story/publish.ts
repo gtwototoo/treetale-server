@@ -2,7 +2,6 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import omit from 'lodash/omit.js';
 import { useUser } from '../../hooks.js';
 import { storiesModel } from '../../models/index.js';
-import { progressModel } from '../../models/progresses.js';
 import { throwError } from '../../utils/error.js';
 
 interface ParamsStoryId {
@@ -55,45 +54,15 @@ export async function publishHandler(
 		return throwError(reply, 401, 'У вас недостаточно прав');
 	}
 
-	const stories = await storiesModel.find({ storyId });
-	const reviewingStory = stories.find(({ status }) => status === 'review'); // 5.0 > 6.0 (есть изменения)
+	const story = await storiesModel.findOne({ storyId, status: 'review' });
 
-	if (!reviewingStory) {
+	if (!story) {
 		return throwError(reply, 404, 'Публикуемая история не найдена');
 	}
 
-	const newVersion = updatedVersion(reviewingStory.version);
-	const currentStory = stories.find(({ status }) => status === 'current');
+	const newVersion = updatedVersion(story.version);
 
-	if (currentStory) {
-		const hasReaders = await progressModel.count({
-			storyId,
-			version: currentStory.version,
-		});
-
-		if (hasReaders) {
-			const storyInfo = omit(currentStory.toObject(), '_id');
-
-			await storiesModel.create({
-				...storyInfo,
-				status: 'archived',
-			});
-
-			// под вопросом
-			await progressModel.updateMany(
-				{
-					storyId,
-				},
-				{
-					isArchived: true,
-				},
-			);
-		}
-
-		await storiesModel.deleteOne({ _id: currentStory._id });
-	}
-
-	const storyInfo = omit(reviewingStory.toObject(), '_id');
+	const storyInfo = omit(story.toObject(), '_id');
 
 	await storiesModel.create({
 		...storyInfo,
@@ -101,10 +70,10 @@ export async function publishHandler(
 		status: 'current',
 	});
 
-	reviewingStory.version = newVersion;
-	reviewingStory.status = 'published';
+	story.version = newVersion;
+	story.status = 'published';
 
-	await reviewingStory.save();
+	await story.save();
 
 	reply.send({
 		error: false,
