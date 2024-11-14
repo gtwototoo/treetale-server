@@ -232,7 +232,7 @@ const storiesSchema = new mongoose.Schema<IStorySchema>({
 	},
 	description: {
 		type: String,
-		default: null,
+		default: '',
 	},
 	tags: {
 		required: true,

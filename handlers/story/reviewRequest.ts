@@ -1,8 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { ValidationError } from 'yup';
 import { useUser } from '../../hooks.js';
 import { storiesModel } from '../../models/index.js';
-import { editInformationPublishSchema } from '../../schemas/story.js';
 import { throwError } from '../../utils/error.js';
 
 interface ParamsStoryId {
@@ -22,36 +20,16 @@ export async function reviewRequestHandler(
 		return throwError(reply, 401);
 	}
 
-	const story = await storiesModel.findOne({
-		storyId,
-		userId: user.userId,
-		status: 'draft',
-	});
-
-	if (!story) {
-		return throwError(reply, 404, 'Публикуемая история не найдена');
-	}
-
-	const { title, description, genre, imageUrl, tags, color, format } =
-		story.toObject();
-
-	try {
-		await editInformationPublishSchema.validate({
-			title,
-			description,
-			genre,
-			imageUrl,
-			tags,
-			color,
-			format,
-		});
-	} catch (error) {
-		return throwError(reply, 400, (error as ValidationError).errors[0]);
-	}
-
-	story.status = 'review';
-
-	await story.save();
+	await storiesModel.updateOne(
+		{
+			storyId,
+			userId: user.userId,
+			status: 'draft',
+		},
+		{
+			status: 'review',
+		},
+	);
 
 	reply.send({
 		error: false,
