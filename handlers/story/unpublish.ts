@@ -1,10 +1,8 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import omit from 'lodash/omit.js';
-import { ValidationError } from 'yup';
 import { useUser } from '../../hooks.js';
 import { storiesModel, type IStorySchema } from '../../models/index.js';
 import { progressModel } from '../../models/progresses.js';
-import { editInformationPublishSchema } from '../../schemas/story.js';
 import { throwError } from '../../utils/error.js';
 
 interface ParamsStoryId {
@@ -68,25 +66,7 @@ export async function unpublishHandler(
 		);
 	}
 
-	const { title, description, genre, imageUrl, tags, color, format } =
-		publishedOrReviewStory.toObject();
-
-	try {
-		await editInformationPublishSchema.validate({
-			title,
-			description,
-			genre,
-			imageUrl,
-			tags,
-			color,
-			format,
-		});
-	} catch (error) {
-		return throwError(reply, 400, (error as ValidationError).errors[0]);
-	}
-
 	await saveArchivedProgress(currentStory?.toObject());
-
 	await storiesModel.deleteOne({ _id: currentStory?._id });
 
 	publishedOrReviewStory.status = 'draft';
