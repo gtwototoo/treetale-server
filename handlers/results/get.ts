@@ -78,10 +78,10 @@ export async function getHandler(
 	reply.send({
 		error: false,
 		message: {
-			resultId,
 			archived: !currentStory,
 			author: await getAuthor(displayedStory.userId),
 			progress: {
+				resultId,
 				endFrame,
 				version,
 				updated,

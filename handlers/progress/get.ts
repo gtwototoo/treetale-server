@@ -83,7 +83,11 @@ const getProgress = async (storyId: string, userId?: number) => {
 			resultId: null,
 		})
 		.select({
-			_id: 0,
+			progressId: 1,
+			version: 1,
+			isArchived: 1,
+			updated: 1,
+			choices: 1,
 		})
 		.lean();
 };
@@ -95,7 +99,15 @@ export async function getHandler(
 	const { storyId } = request.params;
 	const user = await useUser(request);
 
-	let progress = await getProgress(storyId, user?.userId);
+	const initProgress = {
+		isArchived: false,
+		version: '0',
+		progressId: 0,
+		updated: Date.now(),
+		choices: [],
+	};
+
+	let progress = (await getProgress(storyId, user?.userId)) || initProgress;
 
 	const stories = await storiesModel
 		.find({
@@ -106,34 +118,28 @@ export async function getHandler(
 
 	const currentStory = stories.find(({ status }) => status === 'current');
 	const archivedStory = stories.find(
-		({ status, version }) =>
-			status === 'archived' && version === progress?.version,
+		(story) =>
+			story.status === 'archived' && story.version === progress.version,
 	);
 
-	if (!archivedStory && progress?.isArchived) {
-		progress = null;
+	if (!archivedStory && progress.isArchived) {
+		progress = initProgress;
 	}
-
-	if (!(currentStory || archivedStory)) {
+	if (!currentStory && !archivedStory) {
 		return throwError(reply, 404, 'История не найдена');
 	}
 
 	const displayedStory = archivedStory! || currentStory!;
-	const currentVersion = currentStory?.version || 'Архив';
-
-	const { frames, ...info } = displayedStory;
+	const { frames, ...story } = displayedStory;
 
 	reply.send({
 		error: false,
 		message: {
 			author: await getAuthor(displayedStory.userId),
-			currentVersion,
-			progressId: progress?.progressId || 0,
-			progressVersion: progress?.version || currentVersion,
-			updated: progress?.updated || Date.now(),
-			story: info,
-			frames: availableFrames(frames, progress?.choices || []),
-			choices: progress?.choices || [],
+			archived: !currentStory,
+			progress,
+			scopeFrames: availableFrames(frames, progress.choices),
+			story,
 		},
 	});
 }
