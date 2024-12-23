@@ -85,7 +85,7 @@ export async function getHandler(
 				endFrame,
 				version,
 				updated,
-				choicesCount: choices?.length,
+				choices,
 			},
 			story: displayedStory,
 		},
