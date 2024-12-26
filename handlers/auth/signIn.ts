@@ -32,7 +32,6 @@ export async function signInHandler(
 	}
 
 	const value = request.body.value.toLowerCase().trim();
-
 	const user = await usersModel.findOne({
 		$or: [
 			{
