@@ -7,7 +7,7 @@ module.exports = {
 		'prettier',
 	],
 	plugins: ['@typescript-eslint'],
-	ignorePatterns: ['*.cjs'],
+	ignorePatterns: ['*.cjs', 'build'],
 	parserOptions: {
 		sourceType: 'module',
 		ecmaVersion: 2020,
