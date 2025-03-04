@@ -1,18 +1,18 @@
-FROM node:18.17-alpine AS deps
+FROM node:23-alpine AS deps
 WORKDIR /app
 RUN npm install --global pnpm
 COPY package.json ./
 COPY pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
-FROM node:18.17-alpine AS builder
+FROM node:23-alpine AS builder
 WORKDIR /app
 RUN npm install --global pnpm
 COPY --from=deps /app/node_modules ./node_modules
 COPY . ./
 RUN pnpm build
 
-FROM node:18.17-alpine AS runner
+FROM node:23-alpine AS runner
 WORKDIR /app
 RUN npm install --global pnpm
 ENV NODE_ENV production
