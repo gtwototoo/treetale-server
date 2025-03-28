@@ -33,8 +33,8 @@ export interface IFrameChoice {
 export interface IFrameModificator {
 	type: 'logic' | 'math';
 	choiceId?: number;
+	variableId: number | null;
 	modificatorId: number;
-	variable: string | null;
 	value: string | null;
 	symbol: string;
 }

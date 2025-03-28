@@ -12,22 +12,20 @@ const TITLE_MAX_LENGTH = 32;
 const TEXT_MAX_LENGTH = 1500;
 const CHOICES_MAX_COUNT = 10;
 
+const modificatorSchema = object({
+	modificatorId: number().integer().required(),
+	variableId: number().nullable().required(),
+	choiceId: number().integer().optional(),
+	value: string().nullable().required(),
+	symbol: string<TMathOperator | TComparisonOperator>().required(),
+	type: string<'logic' | 'math'>().required(),
+});
+
 export const frameSchema: ObjectSchema<IStoryFrame> = object({
 	frameId: number().integer().required(),
 	imageUrl: string().nullable().default(null),
 	soundUrl: string().nullable().default(null),
-	modificators: array()
-		.of(
-			object({
-				modificatorId: number().integer().required(),
-				variable: string().nullable().required(),
-				value: string().nullable().required(),
-				symbol: string<TMathOperator | TComparisonOperator>().required(),
-				choiceId: number().integer().optional(),
-				type: string<'logic' | 'math'>().required(),
-			}),
-		)
-		.required(),
+	modificators: array().of(modificatorSchema).required(),
 	title: string().min(TITLE_MIN_LENGTH).max(TITLE_MAX_LENGTH).required(),
 	text: string().max(TEXT_MAX_LENGTH).default(''),
 	x: number().required(),
