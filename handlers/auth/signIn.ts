@@ -52,12 +52,12 @@ export async function signInHandler(
 	const authLink = await authLinksModel.findOne({
 		email,
 		created: {
-			$gte: Date.now() - ms('5m'),
+			$gte: Date.now() - ms('1m'),
 		},
 	});
 
 	if (authLink) {
-		return throwError(reply, 402, 'Можно отправлять раз в 5 минут');
+		return throwError(reply, 402, 'Письмо можно отправлять раз в минуту');
 	}
 
 	const code = nanoid(AUTH_LINKS_CODE_LENGTH);
